@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nutBOSS – web a e-shop</title>
+<meta name="claude:search" content="Web a e-shop značky nutBOSS, která prodává pražené ořechy, ořechová másla a mandlové mléko. Stránka s animacemi při scrollování provede produkty, pražírnou a značkou, menu vede na stránky obchod, o nás a kontakt. V obchodě jsou produktové karty s košíkem, informacemi o potravině a ukázkovým objednávkovým formulářem. Patička vede na obchodní podmínky, vrácení zboží, odstoupení od smlouvy, ochranu osobních údajů, cookies a přístupnost. Barvy značky krém, espresso a rez, písmo Bricolage Grotesque.">
+<style>
+/* Písmo Bricolage Grotesque (SIL Open Font License) a knihovny jsou uložené přímo u webu: návštěvníkova IP adresa nejde k Googlu ani na CDN. */
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/bricolage-grotesque-latin-ext-standard-normal.woff2) format("woff2-variations"),url(fonts/bricolage-grotesque-latin-ext-standard-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/bricolage-grotesque-latin-standard-normal.woff2) format("woff2-variations"),url(fonts/bricolage-grotesque-latin-standard-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+/* nutBOSS: krém a espresso nesou plochu, rez a karamel akcenty, pistácie klid, produktové barvy jen u produktů. Jedno písmo, malá písmena. */
+:root{color-scheme:light;--esp:#221713;--cream:#F8F2E6;--rust:#C25B3A;--car:#E39B3A;--pist:#CBD5A8;--line:#E6DCCB;--card:#FFFBF4;--muted:#6B5A50;--soft:#C9BBAA;--green:#6F8E4E;--peanut:#E07B33;--almond:#D99A3E;--choc:#5A3424;--rust-ink:#A94B2D}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--cream);color:var(--esp);font:17px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(38px,5.6vw,80px);line-height:.98;font-weight:800;letter-spacing:-.04em}
+img{display:block;max-width:100%}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rust-ink);outline-offset:3px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:12px;z-index:200;background:var(--esp);color:var(--cream);padding:12px 18px;border-radius:999px;font-weight:700;transform:translateY(-160%);transition:transform .2s}
+.skip:focus{transform:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--esp);color:var(--cream);font-weight:700;font-size:17px;text-decoration:none;transition:background .25s,transform .25s}
+.btn:hover{background:var(--rust-ink)}
+.btn.light{background:var(--cream);color:var(--esp)}
+.btn.light:hover{background:var(--car)}
+.view{display:none}.view.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#" data-skip>Přeskočit na obsah</a>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<!-- Lišta -->
+<style>
+.bar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--cream) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s;transform:translateZ(0)}
+.bar.lined{border-color:var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:20px;height:76px}
+.bar .home img{height:44px;width:auto}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{position:relative;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:16px}
+.nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:2px;background:var(--rust);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.nav a:hover::after,.nav a[aria-current=page]::after{transform:scaleX(1)}
+.tools{display:flex;gap:8px;align-items:center}
+.cartbtn,.menubtn{display:inline-flex;align-items:center;gap:10px;min-height:46px;border-radius:999px;border:2px solid var(--esp);background:transparent;font-weight:700;font-size:16px}
+.cartbtn{padding:0 7px 0 18px}
+.cartbtn b{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--rust);color:var(--cream);font-size:15px}
+.menubtn{padding:0 18px;background:var(--esp);color:var(--cream)}
+.menubtn i{display:grid;gap:4px}.menubtn i::before,.menubtn i::after{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+@media(max-width:900px){.nav{display:none}.tools{margin-left:auto}.cartbtn span{display:none}.cartbtn{padding:0 6px}.bar .home img{height:38px}}
+@media(max-width:400px){.menubtn span{display:none}.menubtn{padding:0 14px}}
+</style>
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="home" href="#" data-view="home" aria-label="nutBOSS – úvod"><img src="assets/wordmark.svg" alt="nutBOSS" width="94" height="44"></a>
+    <nav class="nav" aria-label="Hlavní">
+      <a href="#obchod" data-view="obchod">produkty</a>
+      <a href="#o-nas" data-view="o-nas">o nás</a>
+      <a href="#" data-jump="cesta">pražírna</a>
+      <a href="#kontakt" data-view="kontakt">kontakt</a>
+    </nav>
+    <div class="tools">
+      <button class="cartbtn" id="cartBtn" aria-label="Košík, 0 ks"><span>košík</span><b id="cartCount" aria-hidden="true">0</b></button>
+      <button class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span>menu</span></button>
+    </div>
+  </div>
+</header>
+
+<!-- Celoobrazovkové menu -->
+<style>
+.menu{position:fixed;inset:0;z-index:80;background:var(--esp);color:var(--cream);display:grid;grid-template-rows:auto 1fr auto;visibility:hidden;clip-path:inset(0 0 100% 0)}
+.menu.on{visibility:visible;clip-path:inset(0 0 0 0)}
+.menu .top{display:flex;justify-content:space-between;align-items:center;height:76px}
+.menu .top img{height:44px;width:auto}
+.menu .close{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--cream);background:none;color:var(--cream);font-weight:700}
+.menu .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:32px;align-items:center}
+.mlinks{list-style:none;margin:0;padding:0}
+.mlinks li{overflow:hidden;border-top:1px solid #3d2e28}
+.mlinks li:last-child{border-bottom:1px solid #3d2e28}
+.mlinks a{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:10px 0;text-decoration:none;font-size:clamp(40px,7vw,96px);line-height:1;font-weight:800;letter-spacing:-.045em;transition:color .25s,padding .35s cubic-bezier(.2,.8,.2,1)}
+.mlinks a small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--soft)}
+.mlinks a:hover{color:var(--car);padding-left:18px}
+.mpic{position:relative;height:min(60vh,520px)}
+.mpic img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);opacity:0;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.mpic img.on{opacity:1}
+.mpic .seal{left:auto;bottom:auto;right:4%;top:2%;width:120px;height:auto;transform:none;opacity:1;filter:none}
+.menu .bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:28px;color:var(--soft);font-size:15px}
+@media(max-width:860px){.menu .mid{grid-template-columns:1fr}.mpic{display:none}}
+</style>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="wrap top"><img src="assets/wordmark-inverse.svg" alt="nutBOSS"><button class="close" data-mclose>zavřít ×</button></div>
+  <div class="wrap mid">
+    <ul class="mlinks">
+      <li><a href="#obchod" data-view="obchod" data-pic="0"><span>produkty</span><small>obchod</small></a></li>
+      <li><a href="#o-nas" data-view="o-nas" data-pic="1"><span>o nás</span><small>značka a výroba</small></a></li>
+      <li><a href="#" data-jump="cesta" data-pic="2"><span>pražírna</span><small>cesta ořechu</small></a></li>
+      <li><a href="#" data-jump="kde" data-pic="3"><span>kde nás najdete</span><small>prodejna, stojany</small></a></li>
+      <li><a href="#kontakt" data-view="kontakt" data-pic="4"><span>kontakt</span><small>napište nám</small></a></li>
+    </ul>
+    <div class="mpic" aria-hidden="true">
+      <img class="on" src="img/c-pistacie.webp" alt=""><img src="img/c-maslo.webp" alt=""><img src="img/c-mleko.webp" alt=""><img src="img/c-kesu-doza.webp" alt=""><img src="img/c-mandle.webp" alt="">
+      <img class="seal" id="menuSeal" src="assets/badge-inverse.svg" alt="">
+    </div>
+  </div>
+  <div class="wrap bot"><span>šéf mezi ořechy.</span><span>pražené · solené · v čokoládě · másla · mléka</span></div>
+</div>
+
+<!-- ================= ÚVOD ================= -->
+<main class="view" id="v-home" tabindex="-1" data-v="home">
+
+<!-- 1 Úvod -->
+<style>
+.hero{position:relative;padding:clamp(28px,5vw,64px) 0 0;overflow:hidden}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.hero h1{font-size:clamp(64px,13.5vw,228px);line-height:.86;font-weight:800;letter-spacing:-.05em}
+.hero h1 .ln{display:block;will-change:transform}
+.hero h1 .r{color:var(--rust)}
+.hero .seal{width:clamp(110px,14vw,210px);aspect-ratio:1;margin-bottom:12px}
+.hero .seal img{width:100%;height:100%}
+.hero .sub{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;margin:clamp(24px,3vw,40px) 0}
+.hero .sub p{font-size:clamp(18px,1.6vw,22px);max-width:34ch;color:var(--muted)}
+.stage{position:relative;height:clamp(320px,62vw,880px)}
+.stage .frame{position:absolute;inset:0;overflow:hidden;border-radius:28px 28px 0 0}
+.stage img{width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.stage .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--esp);color:var(--cream);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+@media(max-width:760px){.hero .top{grid-template-columns:1fr}.hero .seal{position:absolute;right:16px;top:18px;width:96px}.stage .frame{border-radius:18px 18px 0 0}.stage img{object-position:30% 60%}}
+</style>
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="top">
+      <h1 id="h1"><span class="ln" id="ln1">šéf mezi</span><span class="ln r" id="ln2">ořechy.</span></h1>
+      <div class="seal" id="seal"><img src="assets/badge.svg" alt="Odznak The Original Nutboss"></div>
+    </div>
+    <div class="sub">
+      <p>Pražené, solené a čokoládou obalené ořechy, ořechová másla a mléka.</p>
+      <a class="btn" href="#obchod" data-view="obchod">do obchodu <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="stage" id="stage"><div class="frame" id="frame"><img src="assets/sortiment.jpg" alt="Řada nutBOSS: sáček pistácií, sklenice arašídového másla, krabice mandlového mléka a dóza kešu"></div><span class="hint" aria-hidden="true">scrolluj ↓</span></div>
+</section>
+
+<!-- 3 Značka -->
+<style>
+.brand{background:var(--esp);color:var(--cream);padding:clamp(90px,12vw,170px) 0}
+.brand .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:clamp(36px,6vw,96px);align-items:start}
+.brand .say{font-size:clamp(28px,3.4vw,48px);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+.brand .pic{border-radius:22px;overflow:hidden;aspect-ratio:4/5}
+.brand .pic img{width:100%;height:118%;object-fit:cover;object-position:62% 50%}
+.traits{margin-top:clamp(56px,7vw,96px);display:grid}
+.trait{position:relative;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:baseline;padding:26px 0}
+.trait .rule{position:absolute;left:0;right:0;top:0;height:1px;background:#5a473f;transform-origin:left}
+.trait .k{color:var(--car);font-weight:700}
+.trait h3{font-size:clamp(22px,2.2vw,30px);font-weight:700;letter-spacing:-.015em}
+.trait p{color:var(--soft)}
+@media(max-width:860px){.brand .grid{grid-template-columns:1fr}.brand .pic{aspect-ratio:16/11}.trait{grid-template-columns:1fr;gap:6px}}
+</style>
+<section class="brand" id="znacka" aria-labelledby="brandH">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2 id="brandH" style="color:var(--car);margin-bottom:28px">značka</h2>
+        <p class="say" id="say">nutBOSS se chová jako šéf v dobře padnoucím obleku. Ví, co dělá, ale nebere se smrtelně vážně. Kvalita se nevysvětluje, ta se ochutná.</p>
+      </div>
+      <div class="pic" id="brandPic"><img src="assets/recepce.jpg" alt="Vstupní hala nutBOSS s podsvíceným logem a odznakem za recepcí" loading="lazy"></div>
+    </div>
+    <div class="traits">
+      <div class="trait"><i class="rule"></i><p class="k">sebevědomý</p><h3>Mluví krátce a jistě.</h3><p>Žádné „možná“ ani superlativy.</p></div>
+      <div class="trait"><i class="rule"></i><p class="k">hravý</p><h3>Oblek s mrknutím.</h3><p>Oříšek s kravatou a nakloněné „nut“. Humor patří do detailu, ne do každé věty.</p></div>
+      <div class="trait"><i class="rule"></i><p class="k">poctivý</p><h3>Ořech na prvním místě.</h3><p>Název a gramáž hned na přední straně obalu, čitelně.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 Produktové barvy (připnutá sekce) -->
+<style>
+.spot{position:relative;overflow:hidden;color:var(--esp)}
+.spot .bg{position:absolute;inset:0;background:var(--green)}
+.spot .in{position:relative;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:clamp(80px,10vh,110px);padding-bottom:clamp(48px,7vh,80px)}
+.spot .big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(110px,22vw,380px);font-weight:800;letter-spacing:-.06em;line-height:.8;opacity:.13;white-space:nowrap;pointer-events:none}
+.spot .big span{position:absolute;left:0;right:0}
+.spot .txts{position:relative;display:grid}
+.spot .tx{display:grid;gap:14px;align-content:center;padding:24px 0}
+.spot .tx .k{font-weight:700;opacity:.8}
+.spot .tx h3{font-size:clamp(44px,6.4vw,104px);line-height:.92;font-weight:800;letter-spacing:-.045em}
+.spot .tx p{font-size:19px;max-width:32ch}
+.spot .tx .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}
+.spot .tx .pr{font-size:28px;font-weight:800}
+.spot .pics{position:relative;height:min(68vh,640px)}
+.spot .pics img{position:absolute;left:50%;bottom:6%;height:86%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 34px 36px rgba(34,23,19,.42))}
+.spot .shadow{position:absolute;left:50%;bottom:3%;width:46%;height:5%;transform:translateX(-50%);border-radius:50%;background:rgba(34,23,19,.28);filter:blur(10px)}
+.spot .dots{position:absolute;right:clamp(18px,4vw,48px);top:50%;transform:translateY(-50%);display:grid;gap:10px}
+.spot .dots i{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.3;transition:opacity .3s,transform .3s}
+.spot .dots i.on{opacity:1;transform:scale(1.4)}
+/* bez JS: produkty pod sebou */
+.spot:not(.js) .txts,.spot:not(.js) .pics{display:none}
+.spot:not(.js) .fallback{display:grid}
+.spot .fallback{display:none;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.spot.js .tx,.spot.js .pics img{position:absolute;inset:auto}
+.spot.js .tx{left:0;right:0;top:50%;transform:translateY(-50%)}
+.spot.js .txts{height:min(62vh,560px)}
+.spot.js .pics img{left:50%;bottom:6%}
+@media(max-width:860px){.spot .in{grid-template-columns:1fr;align-content:center;gap:0;padding-top:84px}.spot .pics{height:44vh;order:-1}.spot.js .txts{min-height:36vh}.spot .tx h3{font-size:clamp(40px,12vw,64px)}.spot .tx p{font-size:17px}.spot .dots{display:none}}
+</style>
+<section class="spot" id="spot" aria-labelledby="spotH">
+  <div class="bg" id="spotBg"></div>
+  <div class="big" id="spotBig" aria-hidden="true"></div>
+  <div class="wrap in">
+    <h2 id="spotH" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">každý ořech má svou barvu</h2>
+    <div class="txts" id="spotTxts"></div>
+    <div class="pics" id="spotPics"><div class="shadow"></div></div>
+    <div class="fallback" id="spotFallback"></div>
+  </div>
+  <div class="dots" id="spotDots" aria-hidden="true"></div>
+</section>
+
+<!-- 5 Cesta ořechu (pražení stránky) -->
+<style>
+.roast{position:relative;overflow:hidden;color:var(--esp)}
+.roast .bg{position:absolute;inset:0;background:var(--cream)}
+.roast .in{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vh,44px);padding:clamp(86px,11vh,110px) 0 clamp(36px,6vh,64px)}
+.roast .head{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end;justify-content:space-between}
+.roast .head p{max-width:40ch;font-size:18px}
+.track{display:flex;gap:clamp(16px,2.4vw,36px);padding:0 clamp(18px,4vw,48px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track.pinned{overflow:visible;width:max-content;scroll-snap-type:none}
+.st{flex:none;width:min(78vw,860px);scroll-snap-align:start}
+.st .ph{aspect-ratio:16/9.6;border-radius:20px;overflow:hidden}
+.st .ph img{width:100%;height:100%;object-fit:cover}
+.st .cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:baseline;margin-top:18px}
+.st h3{font-size:clamp(26px,2.8vw,38px);font-weight:800;letter-spacing:-.02em}
+.st p{font-size:18px;max-width:46ch}
+.roast .in>.wrap{width:100%}
+.steps{display:flex;list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:currentColor;opacity:.25}
+.steps .fill{position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+.steps li{flex:1;padding-top:14px;font-weight:600;font-size:15px;opacity:.45;transition:opacity .3s}
+.steps li.on{opacity:1}
+@media(max-width:760px){.st{width:84vw}.st .cap{grid-template-columns:1fr;gap:6px}.st p{font-size:16px}.steps li{font-size:0;padding-top:0}.roast .head p{font-size:16px}}
+</style>
+<section class="roast" id="cesta" aria-labelledby="roastH">
+  <div class="bg" id="roastBg"></div>
+  <div class="in" id="roastIn">
+    <div class="wrap head">
+      <h2 id="roastH">od haly po<br>degustační stůl</h2>
+      <p>Projděte si, kudy ořech putuje. Čím dál scrollujete, tím víc je stránka propražená.</p>
+    </div>
+    <div class="track" id="track">
+      <article class="st"><div class="ph"><img src="assets/areal.jpg" alt="Areál nutBOSS při západu slunce s halou, logem na fasádě a nákladními rampami" loading="lazy"></div><div class="cap"><h3>areál</h3><p>Hala s rampami, odkud vyjíždějí polepené dodávky.</p></div></article>
+      <article class="st"><div class="ph"><img src="assets/prazirna.jpg" alt="Pražírna nutBOSS s nerezovými pražicími bubny a mlýny na ořechová másla" loading="lazy"></div><div class="cap"><h3>pražírna</h3><p>Bubny na pražení ořechů a mlýny na ořechová másla.</p></div></article>
+      <article class="st"><div class="ph"><img src="assets/balici-linka.jpg" alt="Balicí linka nutBOSS plní sklenice arašídového másla a sáčky s ořechy" loading="lazy"></div><div class="cap"><h3>balení</h3><p>Másla do skla, ořechy do sáčků a mléko do krabic.</p></div></article>
+      <article class="st"><div class="ph"><img src="assets/sklad.jpg" alt="Sklad nutBOSS s regály plnými potištěných krabic a vozíkem s logem" loading="lazy"></div><div class="cap"><h3>sklad</h3><p>Hotové zboží na paletách čeká na expedici.</p></div></article>
+      <article class="st"><div class="ph"><img src="assets/degustacni-lab.jpg" alt="Degustační místnost nutBOSS se stolem plným sklenic másel a misek ořechů" loading="lazy"></div><div class="cap"><h3>degustace</h3><p>Stůl, u kterého se ochutnávají másla a ořechy.</p></div></article>
+    </div>
+    <div class="wrap"><ol class="steps" id="steps" aria-hidden="true"><i class="fill" id="stepFill"></i><li class="on">areál</li><li>pražírna</li><li>balení</li><li>sklad</li><li>degustace</li></ol></div>
+  </div>
+</section>
+
+<!-- 6 Kde nás najdete -->
+<style>
+.where{background:var(--pist);padding:clamp(90px,12vw,160px) 0}
+.where h2{margin-bottom:clamp(36px,5vw,64px)}
+.mosaic{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(12px,1.6vw,22px)}
+.mosaic figure{margin:0;position:relative;border-radius:20px;overflow:hidden;background:#b9c493}
+.mosaic img{width:100%;height:100%;object-fit:cover}
+.mosaic figcaption{position:absolute;left:16px;bottom:16px;background:var(--cream);border-radius:999px;padding:8px 18px;font-weight:700;font-size:15px}
+.m1{grid-column:span 8;aspect-ratio:16/10}.m2{grid-column:span 4}.m3{grid-column:span 5;aspect-ratio:16/11}.m4{grid-column:span 7}
+@media(max-width:760px){.mosaic figure{grid-column:span 12!important;aspect-ratio:16/11!important}}
+</style>
+<section class="where" id="kde" aria-labelledby="kdeH">
+  <div class="wrap">
+    <h2 id="kdeH">kde nás<br>najdete</h2>
+    <div class="mosaic">
+      <figure class="m1" data-reveal><img src="assets/prodejna.jpg" alt="Prodejna nutBOSS v obchodním centru s podsvíceným logem" loading="lazy"><figcaption>prodejna</figcaption></figure>
+      <figure class="m2" data-reveal><img src="assets/stanek.jpg" alt="Dřevěný stojan se sáčky pistácií, mandlí a kešu a cedulkou nutBOSS" loading="lazy" style="object-position:40% 50%"><figcaption>stojany v obchodech</figcaption></figure>
+      <figure class="m3" data-reveal><img src="assets/merch.jpg" alt="Plátěná taška, kšiltovka, kelímek, odznaky a samolepky nutBOSS" loading="lazy"><figcaption>merch</figcaption></figure>
+      <figure class="m4" data-reveal><img src="assets/dodavka.jpg" alt="Polepená rozvozová dodávka nutBOSS v ulici" loading="lazy"><figcaption>rozvoz</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Výzva -->
+<style>
+.cta{position:relative;background:var(--car);overflow:hidden;padding:clamp(110px,16vw,220px) 0;text-align:center}
+.cta h2{font-size:clamp(56px,11vw,190px);line-height:.88;letter-spacing:-.055em;position:relative;z-index:2}
+.cta .btn{margin-top:clamp(28px,4vw,48px);position:relative;z-index:2}
+.cta .fl{position:absolute;width:clamp(90px,12vw,190px);height:auto;filter:drop-shadow(0 24px 24px rgba(34,23,19,.35));z-index:1}
+.cta .f1{left:4%;top:12%;rotate:-14deg}.cta .f2{right:6%;top:8%;rotate:12deg}.cta .f3{left:12%;bottom:-6%;rotate:9deg}.cta .f4{right:12%;bottom:-8%;rotate:-10deg}
+@media(max-width:760px){.cta .fl{width:84px}.cta .f1{top:4%}.cta .f2{top:2%}}
+</style>
+<section class="cta" id="cta" aria-labelledby="ctaH">
+  <img class="fl f1" src="img/c-pistacie.webp" alt="" loading="lazy"><img class="fl f2" src="img/c-mleko.webp" alt="" loading="lazy"><img class="fl f3" src="img/c-maslo.webp" alt="" loading="lazy"><img class="fl f4" src="img/c-kesu-doza.webp" alt="" loading="lazy">
+  <div class="wrap"><h2 id="ctaH">šéf<br>doporučuje.</h2><a class="btn" href="#obchod" data-view="obchod">vybrat ořechy <span aria-hidden="true">→</span></a></div>
+</section>
+
+</main>
+
+<!-- ================= OBCHOD ================= -->
+<style>
+.shopx{padding:clamp(36px,5vw,64px) 0 clamp(90px,10vw,140px)}
+.vhead{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,36px)}
+.vhead h1{font-size:clamp(64px,12vw,190px);line-height:.86;font-weight:800;letter-spacing:-.055em}
+.vhead p{color:var(--muted);max-width:36ch;font-size:18px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:clamp(24px,3vw,40px);padding:12px 0;border-block:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--esp);background:transparent;font-weight:600;font-size:16px;transition:background .2s,color .2s}
+.chips button[aria-pressed=true]{background:var(--esp);color:var(--cream)}
+.chips button b{font-weight:600;opacity:.6;margin-left:4px}
+.sort{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.sort select{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.2vw,32px)}
+.pc{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:28px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 30px 60px -40px rgba(34,23,19,.35);transition:box-shadow .4s}
+.pc:hover{box-shadow:0 1px 0 var(--line),0 40px 70px -36px rgba(34,23,19,.5)}
+.pc .stagex{position:relative;aspect-ratio:1/1.12;container-type:inline-size;background:var(--c);overflow:hidden;border:0;padding:0;width:100%;perspective:900px;color:var(--tc)}
+.pc .stagex::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.28),transparent 55%)}
+.pc .ghost{position:absolute;left:0;right:0;top:15%;text-align:center;font-size:min(25cqw,calc(132cqw / var(--n)));font-weight:800;letter-spacing:-.05em;line-height:.9;opacity:.92;white-space:nowrap;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pc .prod{position:absolute;left:50%;bottom:14%;height:52%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 26px 22px rgba(34,23,19,.4));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.pc .gshadow{position:absolute;left:50%;bottom:13%;width:44%;height:5%;transform:translateX(-50%);border-radius:50%;background:rgba(34,23,19,.3);filter:blur(8px);transition:transform .6s,opacity .6s}
+.pc .wave{position:absolute;left:-2%;right:-2%;bottom:-1px;width:104%;height:16%;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pc .tag{position:absolute;left:16px;top:16px;z-index:2;background:var(--cream);color:var(--esp);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.pc .wt{position:absolute;right:16px;bottom:20%;z-index:2;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;text-align:center;background:var(--esp);color:var(--cream);font-size:13px;font-weight:700;line-height:1.05;rotate:8deg}
+@media(hover:hover) and (pointer:fine){.pc:hover .prod{transform:translateX(-50%) translateY(-6%) rotate(-3deg) scale(1.04)}.pc:hover .gshadow{transform:translateX(-50%) scale(.8);opacity:.6}.pc:hover .ghost{transform:translateY(-6%)}.pc:hover .wave{transform:translateX(-1.5%) scaleY(1.15)}}
+.pc .info{display:grid;gap:4px;padding:6px 24px 24px}
+.pc .info .nm{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.pc h3{font-size:clamp(24px,2.2vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.pc .price{font-size:26px;font-weight:800;white-space:nowrap}
+.pc .meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px}
+.pc .act{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:16px}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--esp);border-radius:999px;height:50px}
+.qty button{width:42px;height:46px;border:0;background:none;font-size:20px;font-weight:700}
+.qty span{min-width:22px;text-align:center;font-weight:800}
+.add{position:relative;min-height:50px;padding:0 18px;border-radius:999px;border:0;background:var(--rust-ink);color:var(--cream);font-weight:700;font-size:16px;overflow:hidden;transition:background .25s}
+.add:hover{background:#8E3E25}
+.add.ok{background:#4E6A35}
+.sample{font-size:14px;color:var(--muted);margin-top:28px}
+@media(max-width:1020px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pgrid{grid-template-columns:1fr}.pc .stagex{aspect-ratio:1/1.02}.pc .prod{height:50%}}
+</style>
+<main class="view shopx" id="v-obchod" tabindex="-1" data-v="obchod" aria-labelledby="shopH">
+  <div class="wrap">
+    <div class="vhead"><h1 id="shopH">obchod</h1><p>Ořechy v sáčcích a dózách, arašídové máslo a mandlové mléko. Každý ořech ve své barvě.</p></div>
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filtr produktů"></div>
+      <label class="sort" for="sortSel">řadit<select id="sortSel"><option value="def">doporučeně</option><option value="up">od nejlevnějšího</option><option value="down">od nejdražšího</option></select></label>
+    </div>
+    <div class="pgrid" id="grid"></div>
+    <p class="sample">Ceny jsou ukázkové a objednávka se nikam neodesílá.</p>
+  </div>
+</main>
+
+<!-- ================= O NÁS ================= -->
+<style>
+.about{padding:clamp(36px,5vw,64px) 0 0}
+.about .lead{font-size:clamp(26px,3.2vw,46px);line-height:1.15;font-weight:700;letter-spacing:-.02em;max-width:24ch;margin-top:clamp(28px,4vw,48px)}
+.about .wide{margin-top:clamp(48px,6vw,90px);height:clamp(320px,56vw,760px);overflow:hidden;position:relative}
+.about .wide img{width:100%;height:120%;object-fit:cover}
+.rows{padding-block:clamp(80px,10vw,140px);display:grid;gap:clamp(60px,9vw,130px)}
+.arow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.arow:nth-child(even) .ph{order:2}
+.arow .ph{border-radius:24px;overflow:hidden;aspect-ratio:4/3}
+.arow .ph img{width:100%;height:100%;object-fit:cover}
+.arow h3{font-size:clamp(36px,4.4vw,64px);font-weight:800;letter-spacing:-.04em;line-height:.95;margin-bottom:16px}
+.arow p{font-size:19px;max-width:38ch;color:var(--muted)}
+.vals{background:var(--esp);color:var(--cream);padding:clamp(90px,11vw,150px) 0}
+.vals .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);margin-top:clamp(40px,5vw,64px)}
+.vals .v{border-top:2px solid var(--car);padding-top:22px;display:grid;gap:10px}
+.vals .v .k{color:var(--car);font-weight:700}
+.vals .v h3{font-size:clamp(26px,2.6vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.vals .v p{color:var(--soft)}
+@media(max-width:860px){.arow{grid-template-columns:1fr}.arow:nth-child(even) .ph{order:0}.vals .g{grid-template-columns:1fr}}
+</style>
+<main class="view" id="v-o-nas" tabindex="-1" data-v="o-nas" aria-labelledby="aboutH">
+  <section class="about">
+    <div class="wrap">
+      <div class="vhead"><h1 id="aboutH">o nás</h1></div>
+      <p class="lead" data-split>nutBOSS prodává pražené, solené a čokoládou obalené ořechy, ořechová másla a mléka. Chová se jako šéf v dobře padnoucím obleku.</p>
+    </div>
+    <div class="wide" id="aboutWide"><img src="assets/areal.jpg" alt="Areál nutBOSS při západu slunce" loading="lazy"></div>
+  </section>
+  <section class="rows wrap" aria-label="Jak to u nás chodí">
+    <div class="arow"><div class="ph" data-reveal><img src="assets/prazirna.jpg" alt="Pražírna nutBOSS s pražicími bubny" loading="lazy"></div><div data-up><h3>pražírna</h3><p>Bubny na pražení ořechů a mlýny, ve kterých vznikají ořechová másla.</p></div></div>
+    <div class="arow"><div class="ph" data-reveal><img src="assets/balici-linka.jpg" alt="Balicí linka nutBOSS se sklenicemi a sáčky" loading="lazy"></div><div data-up><h3>balíme do barev</h3><p>Každý ořech má svou produktovou barvu. Logo, krémové vlny a štítek zůstávají stejné, takže řada drží pohromadě.</p></div></div>
+    <div class="arow"><div class="ph" data-reveal><img src="assets/degustacni-lab.jpg" alt="Degustační stůl nutBOSS se sklenicemi másel" loading="lazy"></div><div data-up><h3>degustace</h3><p>Kvalita se nevysvětluje, ta se ochutná.</p></div></div>
+  </section>
+  <section class="vals" aria-labelledby="valsH">
+    <div class="wrap">
+      <h2 id="valsH" style="color:var(--car)">jak mluvíme</h2>
+      <div class="g">
+        <div class="v" data-up><p class="k">sebevědomě</p><h3>Krátce a jistě.</h3><p>Žádné „možná“ ani superlativy.</p></div>
+        <div class="v" data-up><p class="k">hravě</p><h3>Oblek s mrknutím.</h3><p>Humor patří do detailu, ne do každé věty.</p></div>
+        <div class="v" data-up><p class="k">poctivě</p><h3>Ořech na prvním místě.</h3><p>Název a gramáž hned na přední straně obalu, čitelně.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= KONTAKT ================= -->
+<style>
+.contact{padding:clamp(36px,5vw,64px) 0 clamp(90px,10vw,140px)}
+.contact .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.cinfo{display:grid;gap:0}
+.cinfo div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid var(--line);font-size:19px}
+.cinfo div:last-child{border-bottom:1px solid var(--line)}
+.cinfo span{color:var(--muted);font-size:15px;font-weight:600;padding-top:3px}
+.cinfo .todo{color:var(--rust-ink);font-weight:700}
+.cpic{margin-top:28px;border-radius:24px;overflow:hidden;aspect-ratio:16/10}
+.cpic img{width:100%;height:100%;object-fit:cover}
+.cform{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,3vw,40px);display:grid;gap:16px}
+.cform h2{font-size:clamp(32px,3.6vw,48px)}
+.cform label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.cform input,.cform textarea,.cform select{min-height:50px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--cream);font:inherit;font-size:16px;color:var(--esp)}
+.cform textarea{min-height:140px;resize:vertical}
+.cform input:focus,.cform textarea:focus,.cform select:focus{border-color:var(--esp);outline:none}
+.cform .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cform .note{font-size:14px;color:var(--muted)}
+.cform .okmsg{display:none;padding:16px 18px;border-radius:14px;background:var(--pist);font-weight:600}
+.cform.sent .okmsg{display:block}
+@media(max-width:860px){.contact .g{grid-template-columns:1fr}.cform .two{grid-template-columns:1fr}.cinfo div{grid-template-columns:1fr;gap:2px}}
+</style>
+<main class="view contact" id="v-kontakt" tabindex="-1" data-v="kontakt" aria-labelledby="contH">
+  <div class="wrap">
+    <div class="vhead"><h1 id="contH">kontakt</h1><p>Objednávka, velkoodběr do obchodu nebo spolupráce. Napište nám.</p></div>
+    <div class="g">
+      <div>
+        <div class="cinfo">
+          <div data-up><span>e-mail</span><p class="todo">[DOPLNIT e-mail]</p></div>
+          <div data-up><span>telefon</span><p class="todo">[DOPLNIT telefon]</p></div>
+          <div data-up><span>adresa</span><p class="todo">[DOPLNIT adresu areálu]</p></div>
+          <div data-up><span>prodejna</span><p class="todo">[DOPLNIT adresu a otevírací dobu]</p></div>
+        </div>
+        <div class="cpic" data-reveal><img src="assets/recepce.jpg" alt="Recepce nutBOSS s logem na stěně" loading="lazy"></div>
+      </div>
+      <form class="cform" id="cform" novalidate>
+        <h2>napište nám</h2>
+        <div class="two">
+          <label for="cName">jméno<input id="cName" name="name" autocomplete="name" required></label>
+          <label for="cMail">e-mail<input id="cMail" name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label for="cTopic">téma<select id="cTopic" name="topic"><option>objednávka</option><option>velkoodběr do obchodu</option><option>spolupráce</option><option>něco jiného</option></select></label>
+        <label for="cMsg">zpráva<textarea id="cMsg" name="message" required></textarea></label>
+        <button class="btn" type="submit">odeslat</button>
+        <p class="okmsg" role="status">Díky. Tohle je ukázkový formulář, zpráva se nikam neodeslala.</p>
+        <p class="note">Jméno a e-mail použijeme jen k odpovědi na vaši zprávu. Víc v <a href="#ochrana-udaju" data-view="ochrana-udaju">ochraně osobních údajů</a>. Ukázkový formulář: zatím se nic neodešle ani neuloží.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- ================= PRÁVNÍ STRÁNKY ================= -->
+<style>
+.legal{padding:clamp(36px,5vw,64px) 0 clamp(90px,10vw,140px)}
+.legal .vhead h1{font-size:clamp(48px,8vw,120px)}
+.legal .doc{max-width:760px;display:grid;gap:14px;font-size:18px}
+.legal .doc h2{font-size:clamp(26px,2.6vw,34px);letter-spacing:-.02em;margin-top:30px;line-height:1.1}
+.legal .doc p,.legal .doc li{max-width:68ch}
+.legal .doc ul,.legal .doc ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.legal .doc a{color:var(--rust-ink);font-weight:600}
+.legal .doc .lead{font-size:clamp(20px,1.8vw,24px);color:var(--muted)}
+.legal .doc table{border-collapse:collapse;width:100%;font-size:16px}
+.legal .doc th,.legal .doc td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.legal .doc th{background:var(--esp);color:var(--cream);font-weight:700}
+.fill{color:var(--rust-ink);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.4vw,28px);display:grid;gap:12px}
+.wform{display:grid;gap:14px}
+.wform label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.wform input,.wform textarea{min-height:50px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--cream);font:inherit;font-size:16px;color:var(--esp)}
+.wform input:focus,.wform textarea:focus{border-color:var(--esp);outline:none}
+.wform .opt{font-weight:400;color:var(--muted)}
+.wform fieldset{border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.wform legend{font-weight:600;font-size:15px;padding:0 6px}
+.wform .radio{display:flex;gap:10px;align-items:center;font-weight:500;font-size:16px}
+.wform .radio input{min-height:auto;width:22px;height:22px;accent-color:var(--esp)}
+.wsum{display:grid;gap:6px;font-size:17px}
+.wsum div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.wsum span{color:var(--muted)}
+.wbtns{display:flex;flex-wrap:wrap;gap:12px}
+.wdone pre{white-space:pre-wrap;font:inherit;font-size:16px;background:var(--cream);border-radius:14px;padding:14px;margin:0}
+@media(max-width:600px){.wsum div{grid-template-columns:1fr;gap:2px}}
+</style>
+
+<main class="view legal" id="v-obchodni-podminky" data-v="obchodni-podminky" aria-labelledby="vopH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="vopH">obchodní podmínky</h1></div>
+    <div class="doc">
+      <p class="lead">Pravidla nákupu v e-shopu nutBOSS. Platí od <span class="fill" data-biz="effective">[DOPLNIT datum účinnosti]</span>.</p>
+
+      <h2>1. Kdo prodává</h2>
+      <p>Prodávající: <span class="fill" data-biz="name">[DOPLNIT jméno a příjmení nebo obchodní firmu]</span>, IČO <span class="fill" data-biz="ico">[DOPLNIT IČO]</span>, sídlo <span class="fill" data-biz="seat">[DOPLNIT adresu sídla]</span>, <span class="fill" data-biz="register">[DOPLNIT zápis v živnostenském nebo obchodním rejstříku]</span>.</p>
+      <p>Kontakt: e-mail <span class="fill" data-biz="email">[DOPLNIT e-mail]</span>, telefon <span class="fill" data-biz="phone">[DOPLNIT telefon]</span>. <span class="fill" data-biz="vat">[DOPLNIT: plátce DPH s DIČ CZ…, nebo „Prodávající není plátcem DPH.“]</span></p>
+
+      <h2>2. Pro koho podmínky platí</h2>
+      <p>Podmínky platí pro nákupy spotřebitelů i podnikatelů. Pokud nakupujete jako spotřebitel, máte navíc práva, která vám dává občanský zákoník a zákon o ochraně spotřebitele, hlavně právo odstoupit od smlouvy do 14 dnů.</p>
+
+      <h2>3. Jak vzniká objednávka a smlouva</h2>
+      <ol>
+        <li>Vložíte zboží do košíku a vyplníte jméno, e-mail a doručovací adresu.</li>
+        <li>Před odesláním uvidíte souhrn zboží, celkovou cenu a způsob dopravy a platby. Údaje můžete do té doby měnit.</li>
+        <li>Objednávku odešlete tlačítkem „Objednávka zavazující k platbě“.</li>
+        <li>Kupní smlouva vzniká, když vám pošleme e-mailem potvrzení objednávky.</li>
+      </ol>
+      <p>Smlouvu uzavíráme v češtině. <span class="fill" data-biz="archive">[DOPLNIT: zda uzavřenou smlouvu archivujete a jak ji zákazníkovi zpřístupníte]</span></p>
+
+      <h2>4. Ceny, doprava a platba</h2>
+      <p>Ceny u zboží jsou konečné. <span class="fill" data-biz="vatPrice">[DOPLNIT: „Ceny jsou včetně DPH.“, nebo „Nejsme plátci DPH.“]</span></p>
+      <p>Doprava: <span class="fill" data-biz="shipping">[DOPLNIT způsoby dopravy a jejich ceny]</span>. Platba: <span class="fill" data-biz="payment">[DOPLNIT způsoby platby]</span>. Celkovou cenu včetně dopravy uvidíte před odesláním objednávky.</p>
+
+      <h2>5. Dodání zboží</h2>
+      <p><span class="fill" data-biz="delivery">[DOPLNIT dodací lhůty, dopravce a země, kam doručujete]</span> Vlastnické právo ke zboží získáváte zaplacením a převzetím. Při převzetí zkontrolujte, zda obal zásilky není poškozený.</p>
+
+      <h2>6. Odstoupení od smlouvy</h2>
+      <p>Jako spotřebitel můžete od smlouvy odstoupit do 14 dnů od převzetí zboží, bez udání důvodu. Nejjednodušší je tlačítko <a href="#odstoupeni" data-view="odstoupeni">Odstoupit od smlouvy</a>, které je v patičce každé stránky. Postup, výjimky a vracení peněz popisuje stránka <a href="#vraceni" data-view="vraceni">vrácení zboží a reklamace</a>.</p>
+
+      <h2>7. Vady zboží a reklamace</h2>
+      <p>Odpovídáme za to, že zboží při převzetí nemá vady. Jak reklamovat a v jaké lhůtě, najdete na stránce <a href="#vraceni" data-view="vraceni">vrácení zboží a reklamace</a>.</p>
+
+      <h2>8. Informace o potravinách</h2>
+      <p>U každého produktu uvádíme v detailu složení, alergeny, čisté množství, výživové údaje, podmínky skladování a výrobce. Stejné údaje najdete na obalu. Datum minimální trvanlivosti je vyznačené na obalu zboží.</p>
+
+      <h2>9. Mimosoudní řešení sporů</h2>
+      <p>Pokud se nedohodneme, můžete jako spotřebitel podat návrh na mimosoudní řešení sporu České obchodní inspekci (ČOI), Gorazdova 1969/24, 120 00 Praha 2, <a href="https://adr.coi.gov.cz">adr.coi.gov.cz</a>.</p>
+
+      <h2>10. Dozor</h2>
+      <p>Na dodržování spotřebitelských předpisů dohlíží Česká obchodní inspekce, na potraviny Státní zemědělská a potravinářská inspekce a na ochranu osobních údajů Úřad pro ochranu osobních údajů. Živnostenské oprávnění vydal <span class="fill" data-biz="tradeOffice">[DOPLNIT živnostenský úřad]</span>.</p>
+
+      <h2>11. Osobní údaje</h2>
+      <p>Jak s údaji zacházíme, popisuje stránka <a href="#ochrana-udaju" data-view="ochrana-udaju">ochrana osobních údajů</a>.</p>
+    </div>
+  </div>
+</main>
+
+<main class="view legal" id="v-vraceni" data-v="vraceni" aria-labelledby="vraceniH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="vraceniH">vrácení zboží a reklamace</h1></div>
+    <div class="doc">
+      <p class="lead">Co dělat, když si nákup rozmyslíte, nebo když se zbožím něco není v pořádku.</p>
+      <div class="box"><p><b>Chcete vrátit zboží?</b> Odstoupení od smlouvy vyřídíte online za minutu.</p><p><a class="btn" href="#odstoupeni" data-view="odstoupeni" style="color:var(--cream)">Odstoupit od smlouvy</a></p></div>
+
+      <h2>Odstoupení do 14 dnů</h2>
+      <ul>
+        <li>Od smlouvy můžete odstoupit do 14 dnů od převzetí zboží. Pokud jste objednali více kusů, které přišly zvlášť, běží lhůta od převzetí posledního.</li>
+        <li>Stačí poslat odstoupení v této lhůtě: tlačítkem <a href="#odstoupeni" data-view="odstoupeni">Odstoupit od smlouvy</a>, e-mailem na <span class="fill" data-biz="email">[DOPLNIT e-mail]</span> nebo dopisem na adresu sídla.</li>
+        <li>Zboží nám pošlete nejpozději do 14 dnů od odstoupení na adresu <span class="fill" data-biz="returnAddr">[DOPLNIT adresu pro vrácení zboží]</span>. Náklady na vrácení zboží nesete vy. <span class="fill" data-biz="returnCost">[DOPLNIT, pokud je hradíte vy]</span></li>
+      </ul>
+
+      <h2>Vrácení peněz</h2>
+      <ul>
+        <li>Peníze vrátíme do 14 dnů od odstoupení, stejným způsobem, jakým jste platili, pokud se nedomluvíme jinak.</li>
+        <li>Vracíme cenu zboží i cenu dopravy k vám, nejvýše ve výši nejlevnějšího způsobu dopravy, který nabízíme.</li>
+        <li>Peníze můžeme vrátit až po tom, co zboží dostaneme zpět, nebo co nám prokážete, že jste ho odeslali.</li>
+        <li>Pokud zboží nese stopy používání nad rámec běžného vyzkoušení, můžeme vrácenou částku snížit o snížení jeho hodnoty.</li>
+      </ul>
+
+      <h2>Kdy odstoupit nejde</h2>
+      <p>Podle § 1837 občanského zákoníku nelze odstoupit u potravin v zapečetěném obalu, které jste po dodání otevřeli a které z hygienických důvodů nejde vrátit, a u zboží, které podléhá rychlé zkáze. Neotevřené balení vrátit můžete.</p>
+
+      <h2>Reklamace vadného zboží</h2>
+      <ul>
+        <li>Vadu uplatněte co nejdřív po jejím zjištění, nejpozději do 24 měsíců od převzetí. U potravin je rozhodující i datum minimální trvanlivosti nebo datum použitelnosti na obalu. <span class="fill" data-biz="claimNote">[OVĚŘIT s právníkem lhůtu u potravin]</span></li>
+        <li>Napište na <span class="fill" data-biz="email">[DOPLNIT e-mail]</span> číslo objednávky, popis vady a ideálně fotku.</li>
+        <li>Přijetí reklamace vám potvrdíme a vyřídíme ji nejpozději do 30 dnů.</li>
+        <li>Můžete požadovat výměnu za nové zboží. Pokud to nejde, máte nárok na slevu nebo na odstoupení od smlouvy a vrácení peněz.</li>
+      </ul>
+
+      <h2>Když se nedohodneme</h2>
+      <p>Spor můžete jako spotřebitel řešit mimosoudně u České obchodní inspekce, <a href="https://adr.coi.gov.cz">adr.coi.gov.cz</a>.</p>
+    </div>
+  </div>
+</main>
+
+<main class="view legal" id="v-odstoupeni" data-v="odstoupeni" aria-labelledby="wH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="wH">odstoupit od smlouvy</h1></div>
+    <div class="doc">
+      <p class="lead">Jako spotřebitel můžete od smlouvy odstoupit do 14 dnů od převzetí zboží, bez udání důvodu. Vyplňte údaje a odstoupení potvrďte.</p>
+      <div class="box" id="wBox">
+        <form class="wform" id="wForm" novalidate>
+          <label for="wName">jméno a příjmení<input id="wName" name="name" autocomplete="name" required></label>
+          <label for="wMail">e-mail, na který pošleme potvrzení<input id="wMail" name="email" type="email" autocomplete="email" required></label>
+          <label for="wOrder">číslo objednávky<input id="wOrder" name="order" required></label>
+          <label for="wItems">které zboží vracíte <span class="opt">(nepovinné, jinak celou objednávku)</span><input id="wItems" name="items"></label>
+          <label for="wWhy">důvod <span class="opt">(nepovinné)</span><textarea id="wWhy" name="reason" rows="3"></textarea></label>
+          <fieldset><legend>jak chcete dostat potvrzení</legend>
+            <label class="radio" for="wViaMail"><input type="radio" id="wViaMail" name="via" value="e-mailem" checked>e-mailem</label>
+          </fieldset>
+          <div class="wbtns"><button class="btn" type="submit">pokračovat ke kontrole</button></div>
+        </form>
+      </div>
+      <p style="color:var(--muted);font-size:15px">Ukázka funkce: potvrzení se zatím neposílá e-mailem, protože web ještě není napojený na objednávkový systém.</p>
+    </div>
+  </div>
+</main>
+
+<main class="view legal" id="v-ochrana-udaju" data-v="ochrana-udaju" aria-labelledby="gdprH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="gdprH">ochrana osobních údajů</h1></div>
+    <div class="doc">
+      <p class="lead">Sbíráme jen údaje, které potřebujeme k vyřízení objednávky nebo odpovědi na vaši zprávu. Nepoužíváme analytiku ani reklamní sledování.</p>
+
+      <h2>Správce údajů</h2>
+      <p><span class="fill" data-biz="name">[DOPLNIT jméno nebo firmu]</span>, IČO <span class="fill" data-biz="ico">[DOPLNIT IČO]</span>, <span class="fill" data-biz="seat">[DOPLNIT adresu sídla]</span>. S dotazy k osobním údajům pište na <span class="fill" data-biz="email">[DOPLNIT e-mail]</span>.</p>
+
+      <h2>Jaké údaje, proč a jak dlouho</h2>
+      <table>
+        <thead><tr><th>účel</th><th>údaje</th><th>právní základ</th><th>doba uložení</th></tr></thead>
+        <tbody>
+          <tr><td>vyřízení objednávky a doručení</td><td>jméno, e-mail, doručovací adresa, obsah objednávky</td><td>plnění smlouvy</td><td>po dobu vyřizování a promlčecí lhůty, nejdéle <span class="fill" data-biz="keepOrder">[DOPLNIT, např. 4 roky]</span></td></tr>
+          <tr><td>účetnictví a daně</td><td>údaje na dokladech</td><td>právní povinnost</td><td>po dobu, kterou ukládají účetní a daňové předpisy</td></tr>
+          <tr><td>odstoupení a reklamace</td><td>jméno, e-mail, číslo objednávky, popis</td><td>právní povinnost a plnění smlouvy</td><td>do vyřízení a po dobu promlčecí lhůty</td></tr>
+          <tr><td>odpověď na zprávu z kontaktního formuláře</td><td>jméno, e-mail, zpráva</td><td>oprávněný zájem odpovědět vám</td><td><span class="fill" data-biz="keepMsg">[DOPLNIT, např. 1 rok od vyřízení]</span></td></tr>
+        </tbody>
+      </table>
+      <p>Údaje neprodáváme, nepoužíváme k profilování ani k automatizovanému rozhodování. Obchodní sdělení posíláme jen tomu, kdo se k jejich odběru výslovně přihlásí.</p>
+
+      <h2>Komu údaje předáváme</h2>
+      <p>Jen tomu, kdo je potřebuje k vyřízení objednávky: dopravci <span class="fill" data-biz="carrier">[DOPLNIT]</span>, poskytovateli plateb <span class="fill" data-biz="payProvider">[DOPLNIT]</span>, poskytovateli hostingu webu a e-mailu <span class="fill" data-biz="host">[DOPLNIT]</span> a účetní <span class="fill" data-biz="accountant">[DOPLNIT]</span>. <span class="fill" data-biz="transfer">[DOPLNIT, pokud některý z nich zpracovává údaje mimo EU, a na jakém základě]</span></p>
+
+      <h2>Vaše práva</h2>
+      <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování a přenositelnost. Proti zpracování na základě oprávněného zájmu můžete vznést námitku. Stížnost můžete podat Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, <a href="https://uoou.gov.cz">uoou.gov.cz</a>.</p>
+
+      <h2>Ukládání v prohlížeči</h2>
+      <p>Obsah košíku si web ukládá jen ve vašem prohlížeči. Podrobnosti najdete v <a href="#cookies" data-view="cookies">informacích o cookies</a>.</p>
+    </div>
+  </div>
+</main>
+
+<main class="view legal" id="v-cookies" data-v="cookies" aria-labelledby="cookH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="cookH">cookies</h1></div>
+    <div class="doc">
+      <p class="lead">Web nepoužívá cookies, analytiku ani reklamní sledování. Proto se vás na souhlas neptáme.</p>
+      <table>
+        <thead><tr><th>co</th><th>k čemu</th><th>jak dlouho</th></tr></thead>
+        <tbody><tr><td>nutboss-cart (úložiště prohlížeče)</td><td>pamatuje si obsah košíku, aby se vám nevyprázdnil při přechodu mezi stránkami</td><td>dokud košík nevyprázdníte nebo nesmažete data prohlížeče</td></tr></tbody>
+      </table>
+      <p>Tento záznam je nezbytný pro fungování košíku, a proto podle § 89 odst. 3 zákona o elektronických komunikacích nevyžaduje souhlas. Neodchází na žádný server.</p>
+      <p>Písmo i skripty web načítá ze svého vlastního serveru, takže se při návštěvě nepřenáší vaše IP adresa k Googlu ani na jiné cizí servery.</p>
+      <p>Pokud bychom v budoucnu přidali měření návštěvnosti nebo reklamní nástroje, zeptáme se vás nejdřív na souhlas a odmítnutí bude stejně snadné jako přijetí.</p>
+    </div>
+  </div>
+</main>
+
+<main class="view legal" id="v-pristupnost" data-v="pristupnost" aria-labelledby="a11yH" tabindex="-1">
+  <div class="wrap">
+    <div class="vhead"><h1 id="a11yH">přístupnost</h1></div>
+    <div class="doc">
+      <p class="lead">Chceme, aby web a e-shop zvládl každý, i s odečítačem obrazovky, jen s klávesnicí nebo bez animací.</p>
+      <h2>Co web umí</h2>
+      <ul>
+        <li>Celý web, menu, košík i formuláře ovládnete klávesnicí. Na začátku stránky je odkaz „Přeskočit na obsah“.</li>
+        <li>Obrázky mají textový popis, dekorace jsou pro odečítače skryté.</li>
+        <li>Text a tlačítka splňují kontrast podle WCAG 2.1 úrovně AA.</li>
+        <li>Pokud máte v systému zapnuté omezení pohybu, web vypne animace a plynulé posouvání.</li>
+        <li>Formuláře mají popisky u každého pole a nevyžadují víc údajů, než je nutné.</li>
+      </ul>
+      <h2>Známá omezení</h2>
+      <p>Velké názvy produktů na barevných plochách jsou jen dekorace. Stejný název je vždy uvedený i běžným textem pod obrázkem.</p>
+      <h2>Narazili jste na problém?</h2>
+      <p>Napište nám na <span class="fill" data-biz="email">[DOPLNIT e-mail]</span>, co nefunguje. Odpovíme do <span class="fill" data-biz="a11yReply">[DOPLNIT, např. 5 pracovních dnů]</span>. Dozor nad přístupností služeb vykonává Česká obchodní inspekce.</p>
+      <p style="color:var(--muted);font-size:15px">Prohlášení připraveno <span data-biz="effective">[DOPLNIT datum]</span>.</p>
+    </div>
+  </div>
+</main>
+
+
+<!-- Patička -->
+<style>
+.foot{background:var(--esp);color:var(--cream);padding:clamp(80px,10vw,130px) 0 40px;overflow:hidden}
+.foot .big{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}
+.foot .big img.w{width:min(100%,860px);height:auto}
+.foot .big img.s{width:clamp(110px,12vw,170px);height:auto}
+.foot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:clamp(48px,6vw,80px)}
+.foot .cols h3{font-size:15px;color:var(--soft);font-weight:600;margin-bottom:10px}
+.foot .cols a{display:block;padding:4px 0;text-decoration:none;font-size:18px;font-weight:600}
+.foot .cols a:hover{color:var(--car)}
+.foot .low{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:clamp(48px,6vw,80px);padding-top:22px;border-top:1px solid #4a3a33;color:var(--soft);font-size:15px}
+.foot .wd{margin-top:clamp(36px,5vw,56px);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+.foot .wd .btn{border:2px solid var(--cream)}
+.foot .wd p{color:var(--soft);font-size:15px;max-width:52ch}
+.foot .biz{margin-top:18px;color:var(--soft);font-size:15px}
+.foot .biz .fill{color:var(--car)}
+@media(max-width:900px){.foot .cols{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.foot .big{grid-template-columns:1fr}}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <div class="big"><img class="w" id="footW" src="assets/wordmark-inverse.svg" alt="nutBOSS" loading="lazy"><img class="s" id="footSeal" src="assets/badge-inverse.svg" alt="Odznak The Original Nutboss" loading="lazy"></div>
+    <div class="cols">
+      <div><h3>obchod</h3><a href="#obchod" data-view="obchod" data-cat="orechy">ořechy</a><a href="#obchod" data-view="obchod" data-cat="masla">másla</a><a href="#obchod" data-view="obchod" data-cat="mleka">mléka</a></div>
+      <div><h3>značka</h3><a href="#o-nas" data-view="o-nas">o nás</a><a href="#" data-jump="cesta">pražírna</a><a href="#" data-jump="kde">kde nás najdete</a></div>
+      <div><h3>spojení</h3><a href="#kontakt" data-view="kontakt">kontakt</a><a href="#kontakt" data-view="kontakt">velkoodběr</a></div>
+      <div><h3>nákup a právo</h3><a href="#obchodni-podminky" data-view="obchodni-podminky">obchodní podmínky</a><a href="#vraceni" data-view="vraceni">vrácení a reklamace</a><a href="#ochrana-udaju" data-view="ochrana-udaju">ochrana osobních údajů</a><a href="#cookies" data-view="cookies">cookies</a><a href="#pristupnost" data-view="pristupnost">přístupnost</a></div>
+    </div>
+    <div class="wd"><a class="btn light" href="#odstoupeni" data-view="odstoupeni">Odstoupit od smlouvy</a><p>Do 14 dnů od převzetí zboží můžete od smlouvy odstoupit bez udání důvodu.</p></div>
+    <p class="biz">Provozovatel: <span class="fill" data-biz="name">[DOPLNIT jméno nebo firmu]</span>, IČO <span class="fill" data-biz="ico">[DOPLNIT IČO]</span>, <span class="fill" data-biz="seat">[DOPLNIT sídlo]</span>, <span class="fill" data-biz="register">[DOPLNIT zápis v rejstříku]</span></p>
+    <div class="low"><p>šéf mezi ořechy.</p><p>web a značka: YAKU design</p></div>
+  </div>
+</footer>
+
+<!-- Detail, košík, přechod -->
+<style>
+.veil{position:fixed;inset:0;z-index:60;background:rgba(34,23,19,.5);opacity:0;pointer-events:none;transition:opacity .35s}
+.veil.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:70;top:0;right:0;bottom:0;width:min(470px,100vw);background:var(--cream);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:-30px 0 60px -30px rgba(34,23,19,.4)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:34px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);font-size:22px;line-height:1}
+.db{flex:1;overflow:auto;padding:8px 24px;overscroll-behavior:contain}
+.li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.li .th{width:76px;height:76px;border-radius:16px;background:var(--c);position:relative;overflow:hidden}
+.li .th img{position:absolute;left:50%;bottom:6%;height:86%;width:auto;max-width:none;transform:translateX(-50%)}
+.li h3{font-size:18px;font-weight:700}
+.li .d{color:var(--muted);font-size:14px}
+.li .qty{height:40px;margin-top:8px}.li .qty button{width:34px;height:36px;font-size:18px}
+.li .p{font-weight:800;text-align:right}
+.li .rm{display:block;margin-top:6px;margin-left:auto;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;padding:4px 0}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+.empty img{width:90px;margin:0 auto 18px}
+.df{padding:20px 24px 24px;border-top:1px solid var(--line);display:grid;gap:12px}
+.sum{display:flex;justify-content:space-between;font-size:20px;font-weight:800}
+.df .btn{width:100%}
+.form{display:grid;gap:12px;padding:12px 0}
+.form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.form input{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--esp)}
+.form input:focus{border-color:var(--esp);outline:none}
+.form .two{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px}
+.done{padding:40px 0;text-align:center;display:grid;gap:14px;justify-items:center}
+.done img{width:130px}
+.done h3{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.modal{position:fixed;z-index:70;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}
+.modal .box{position:relative;pointer-events:auto;width:min(1000px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--cream);border-radius:30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);transform:translateY(30px) scale(.97);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.modal.on .box{transform:none;opacity:1}
+.modal:not(.on){visibility:hidden}
+.modal .ph{position:relative;background:var(--c);color:var(--tc);min-height:520px;overflow:hidden;container-type:inline-size}
+.modal .ph .ghost{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:min(23cqw,calc(132cqw / var(--n)));font-weight:800;letter-spacing:-.05em;line-height:.9;opacity:.92;white-space:nowrap}
+.modal .ph img{position:absolute;left:50%;bottom:12%;height:58%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 30px 26px rgba(34,23,19,.4))}
+.modal .ph .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:14%}
+.modal .tx{padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;gap:14px}
+.modal .tx .k{font-weight:700;color:var(--rust-ink)}
+.modal .tx h3{font-size:clamp(38px,4.4vw,60px);line-height:.95;font-weight:800;letter-spacing:-.04em}
+.modal .tx .d{color:var(--muted)}
+.modal .tx .pr{display:flex;align-items:baseline;gap:12px}
+.modal .tx .pr b{font-size:34px;font-weight:800}
+.modal .tx .pr span{color:var(--muted);font-size:15px}
+.modal .tx .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:auto;padding-top:16px}
+.modal .tx .more{display:flex;gap:8px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+.food{margin:6px 0 0;display:grid;gap:0;font-size:15px;border-top:1px solid var(--line)}
+.food div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.food dt{color:var(--muted)}.food dd{margin:0}
+.modal .tx .more button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;font-weight:600}
+.modal .tx .more i{width:34px;height:34px;border-radius:50%;background:var(--c);position:relative;overflow:hidden}
+.modal .tx .more i img{position:absolute;left:50%;bottom:0;height:90%;width:auto;max-width:none;transform:translateX(-50%)}
+.modal .mx{position:absolute;right:14px;top:14px;z-index:3}
+@media(max-width:720px){.modal .box{grid-template-columns:1fr}.modal .ph{min-height:340px}}
+.curtain{position:fixed;inset:0;z-index:90;background:var(--esp);display:grid;place-items:center;visibility:hidden;pointer-events:none}
+.curtain img{width:120px}
+.fly{position:fixed;z-index:95;pointer-events:none;object-fit:contain}
+</style>
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dh"><h2 id="dTitle">košík</h2><button class="x" data-close aria-label="Zavřít košík">×</button></div>
+  <div class="db" id="dBody"></div>
+  <div class="df" id="dFoot"></div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true"><div class="box" id="mBox"></div></div>
+<div class="curtain" id="curtain" aria-hidden="true"><img src="assets/symbol.svg" alt=""></div>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/SplitText.min.js"></script>
+<script src="js/lenis.min.js"></script>
+<script>
+{
+// ---------- Data (ceny jsou ukázkové) ----------
+const P = [
+  {id:'pistacie', n:'Pistácie', d:'pražené', w:'200 g', g:200, cat:'orechy', al:'pistácie (skořápkové plody)', c:'#6F8E4E', tc:'#221713', img:'img/c-pistacie.webp', price:169, t:'Pražené pistácie v sáčku se zipem.'},
+  {id:'maslo', n:'Arašídové máslo', d:'jemné', w:'350 g', g:350, cat:'masla', al:'arašídy (podzemnice olejná)', c:'#E07B33', tc:'#221713', img:'img/c-maslo.webp', price:129, t:'Jemné arašídové máslo ve skleněné sklenici. Na chleba, do kaše i rovnou lžičkou.'},
+  {id:'mleko', n:'Mandlové mléko', d:'neslazené', w:'1 l', l:1, cat:'mleka', al:'mandle (skořápkové plody)', c:'#D99A3E', tc:'#221713', img:'img/c-mleko.webp', price:79, t:'Neslazené mandlové mléko v krabici s uzávěrem.'},
+  {id:'kesu-doza', n:'Kešu v dóze', d:'pražené', w:'150 g', g:150, cat:'orechy', al:'kešu (skořápkové plody)', c:'#5A3424', tc:'#F8F2E6', img:'img/c-kesu-doza.webp', price:139, t:'Pražené kešu v plechové dóze, která se hodí i jako dárek.'},
+  {id:'mandle', n:'Mandle', d:'pražené', w:'200 g', g:200, cat:'orechy', al:'mandle (skořápkové plody)', c:'#C25B3A', tc:'#F8F2E6', img:'img/c-mandle.webp', price:149, t:'Pražené mandle v sáčku se zipem.'},
+  {id:'kesu', n:'Kešu', d:'pražené', w:'200 g', g:200, cat:'orechy', al:'kešu (skořápkové plody)', c:'#E39B3A', tc:'#221713', img:'img/c-kesu.webp', price:159, t:'Pražené kešu v sáčku se zipem.'}
+];
+// Údaje o provozovateli: vyplňte jednou tady a propíšou se do patičky, podmínek i ochrany údajů.
+const BIZ = {
+  name: '',        // jméno a příjmení nebo obchodní firma
+  ico: '',         // IČO
+  seat: '',        // adresa sídla
+  register: '',    // např. „zapsán v živnostenském rejstříku“ nebo „vedená u Městského soudu v Praze, oddíl C, vložka 12345“
+  email: '', phone: '',
+  vat: '', vatPrice: '', shipping: '', payment: '', delivery: '', archive: '',
+  returnAddr: '', returnCost: '', tradeOffice: '', effective: '',
+  carrier: '', payProvider: '', host: '', accountant: '', transfer: '',
+  keepOrder: '', keepMsg: '', a11yReply: '', claimNote: '',
+  // údaje o potravině podle etikety (nařízení EU 1169/2011, čl. 9 a 14)
+  ingredients: '', nutrition: '', storage: '', producer: ''
+};
+document.querySelectorAll('[data-biz]').forEach(el => { const v = BIZ[el.dataset.biz]; if (v) { el.textContent = v; el.classList.remove('fill'); } });
+const bizOr = (k, ph) => BIZ[k] ? esc(BIZ[k]) : `<span class="fill">${ph}</span>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = [['vse','vše'],['orechy','ořechy'],['masla','másla'],['mleka','mléka']];
+const CATN = { orechy: 'ořechy', masla: 'másla', mleka: 'mléka' };
+const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const kc = v => v.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }) + ' Kč';
+const unit = p => p.l ? kc(p.price / p.l) + ' / l' : kc(Math.round(p.price / p.g * 1000) / 10) + ' / 100 g';
+const byId = id => P.find(p => p.id === id);
+const WAVE = '<svg class="wave" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 C 60 4, 120 50, 200 28 S 330 2, 400 24 V60 H0Z" fill="var(--card)"/><path d="M0 40 C 80 22, 150 60, 240 40 S 360 26, 400 38" fill="none" stroke="var(--card)" stroke-opacity=".45" stroke-width="4"/></svg>';
+const hasG = !!(window.gsap && window.ScrollTrigger && window.SplitText && window.Lenis);
+const motionMQ = matchMedia('(prefers-reduced-motion: no-preference)');
+const anim = () => hasG && motionMQ.matches;
+let lenis = null;
+
+// ---------- Košík ----------
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem('nutboss-cart') || '{}') || {}; } catch (e) { cart = {}; }
+for (const k in cart) if (!byId(k)) delete cart[k];
+const save = () => { try { localStorage.setItem('nutboss-cart', JSON.stringify(cart)); } catch (e) {} };
+const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
+const total = () => Object.entries(cart).reduce((a, [k, q]) => a + byId(k).price * q, 0);
+let step = 'cart';
+
+const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); };
+function bump() {
+  $('#cartCount').textContent = count();
+  $('#cartBtn').setAttribute('aria-label', `Košík, ${count()} ks`);
+  if (anim()) gsap.fromTo('#cartBtn', { scale: 1.15 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)' });
+}
+function add(id, q = 1, fromImg) {
+  cart[id] = (cart[id] || 0) + q; save();
+  say(`Přidáno do košíku: ${byId(id).n}, ${q} ks. V košíku je ${count()} ks.`);
+  if (fromImg && anim()) {
+    const r = fromImg.getBoundingClientRect(), t = $('#cartBtn').getBoundingClientRect();
+    const f = new Image(); f.src = fromImg.src; f.className = 'fly'; f.alt = '';
+    Object.assign(f.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.appendChild(f);
+    gsap.timeline({ onComplete: () => { f.remove(); bump(); } })
+      .to(f, { y: -60, rotate: -10, duration: .25, ease: 'power2.out' })
+      .to(f, { x: t.left + t.width / 2 - r.left - r.width / 2, y: t.top + t.height / 2 - r.top - r.height / 2, scale: .08, rotate: 25, duration: .65, ease: 'power3.in' });
+  } else bump();
+  if ($('#drawer').classList.contains('on')) renderCart();
+}
+
+function renderCart() {
+  const body = $('#dBody'), foot = $('#dFoot'), ids = Object.keys(cart);
+  if (step === 'done') return;
+  if (step === 'form') {
+    $('#dTitle').textContent = 'doručení';
+    body.innerHTML = `<form class="form" id="order" novalidate>
+      <label for="fName">jméno a příjmení<input id="fName" name="name" autocomplete="name" required></label>
+      <label for="fMail">e-mail<input id="fMail" name="email" type="email" autocomplete="email" required></label>
+      <label for="fStreet">ulice a číslo<input id="fStreet" name="street" autocomplete="street-address" required></label>
+      <div class="two"><label for="fCity">město<input id="fCity" name="city" autocomplete="address-level2" required></label>
+      <label for="fZip">PSČ<input id="fZip" name="zip" inputmode="numeric" autocomplete="postal-code" required></label></div>
+      <p style="font-size:14px;color:var(--muted)">Všechna pole jsou povinná, potřebujeme je k doručení a potvrzení objednávky.</p>
+      <div style="display:grid;gap:6px;padding:12px 0;border-top:1px solid var(--line)">
+        ${Object.keys(cart).map(k => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>${byId(k).n}, ${byId(k).w} × ${cart[k]}</span><span>${kc(byId(k).price * cart[k])}</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>doprava a platba</span><span>${bizOr('shipping', '[DOPLNIT]')}</span></div>
+      </div>
+      <p style="font-size:14px">Odesláním objednávky souhlasíte s <a href="#obchodni-podminky" data-view="obchodni-podminky" data-close>obchodními podmínkami</a>. Jak zpracujeme vaše údaje, popisuje <a href="#ochrana-udaju" data-view="ochrana-udaju" data-close>ochrana osobních údajů</a>. Do 14 dnů od převzetí můžete od smlouvy odstoupit tlačítkem „Odstoupit od smlouvy“ v patičce webu.</p>
+      <p style="color:var(--muted);font-size:14px">Ukázkový formulář: zatím se nic neodešle ani neuloží.</p></form>`;
+    foot.innerHTML = `<div class="sum"><span>celkem k zaplacení</span><span>${kc(total())}</span></div>
+      <button class="btn" type="submit" form="order">Objednávka zavazující k platbě</button>
+      <button class="btn light" data-back style="border:2px solid var(--esp)">zpět do košíku</button>`;
+    $('#order').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target; if (!f.checkValidity()) { f.reportValidity(); return; }
+      step = 'done'; cart = {}; save(); bump(); f.reset(); refreshCards();
+      $('#dTitle').textContent = 'hotovo';
+      const no = 'NB-' + Math.floor(100000 + Math.random() * 900000);
+      body.innerHTML = `<div class="done"><img src="assets/badge.svg" alt=""><h3>šéf už balí.</h3><p>Číslo objednávky: <b>${no}</b></p><p style="color:var(--muted)">Tohle byla ukázková objednávka, nic se neodeslalo. Ve skutečném provozu přijde potvrzení e-mailem i s odkazem na odstoupení od smlouvy.</p></div>`;
+      foot.innerHTML = `<button class="btn" data-close>zpět na web</button><a class="btn light" style="border:2px solid var(--esp)" href="#odstoupeni" data-view="odstoupeni" data-close>Odstoupit od smlouvy</a>`;
+      say('Objednávka odeslána, číslo ' + no);
+      if (anim()) gsap.from('.done img', { scale: 2.2, rotate: -40, opacity: 0, duration: .7, ease: 'back.out(1.6)' });
+    });
+    return;
+  }
+  $('#dTitle').textContent = 'košík';
+  if (!ids.length) {
+    body.innerHTML = `<div class="empty"><img src="assets/symbol.svg" alt=""><p>Košík je zatím prázdný.</p></div>`;
+    foot.innerHTML = `<a class="btn" href="#obchod" data-view="obchod" data-close>vybrat ořechy</a>`;
+    return;
+  }
+  body.innerHTML = ids.map(k => { const p = byId(k); return `<div class="li">
+    <div class="th" style="--c:${p.c}"><img src="${p.img}" alt=""></div>
+    <div><h3>${p.n}</h3><p class="d">${p.d} · ${p.w}</p>
+      <div class="qty"><button data-q="${k}" data-d="-1" aria-label="Ubrat ${p.n}">−</button><span>${cart[k]}</span><button data-q="${k}" data-d="1" aria-label="Přidat ${p.n}">+</button></div></div>
+    <div><p class="p">${kc(p.price * cart[k])}</p><button class="rm" data-rm="${k}">odebrat</button></div></div>`; }).join('');
+  foot.innerHTML = `<div class="sum"><span>celkem</span><span>${kc(total())}</span></div><button class="btn" data-next>pokračovat k doručení</button>`;
+}
+
+// ---------- Vrstvy: košík, detail, menu ----------
+const veil = $('#veil'), drawer = $('#drawer'), modal = $('#modal'), menu = $('#menu');
+let lastFocus = null;
+const lock = on => lenis && (on ? lenis.stop() : lenis.start());
+function openCart() {
+  closeMenu(true);
+  if (step === 'done') step = 'cart';
+  renderCart(); lastFocus = document.activeElement;
+  drawer.classList.add('on'); veil.classList.add('on'); drawer.setAttribute('aria-hidden', 'false');
+  lock(true); setTimeout(() => drawer.querySelector('.x').focus(), 60);
+}
+function closeAll() {
+  drawer.classList.remove('on'); modal.classList.remove('on'); veil.classList.remove('on');
+  drawer.setAttribute('aria-hidden', 'true'); modal.setAttribute('aria-hidden', 'true');
+  if (step === 'done') step = 'cart';
+  lock(false); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+}
+function openProduct(id) {
+  const p = byId(id); lastFocus = document.activeElement; let q = 1;
+  const others = P.filter(o => o.id !== id).slice(0, 3);
+  $('#mBox').innerHTML = `<button class="x mx" data-close aria-label="Zavřít">×</button>
+    <div class="ph" style="--c:${p.c};--tc:${p.tc}"><span class="ghost" aria-hidden="true" style="--n:${p.n.split(' ')[0].length + 1}">${p.n.split(' ')[0].toLowerCase()}</span><img src="${p.img}" alt="${p.n}, ${p.d}, ${p.w}">${WAVE.replace('var(--card)', 'var(--cream)').replace('var(--card)', 'var(--cream)')}</div>
+    <div class="tx"><p class="k">${CATN[p.cat]} · ${p.w}</p><h3 id="mTitle">${p.n}</h3><p class="d">${p.d}</p><p>${p.t}</p>
+    <div class="pr"><b>${kc(p.price)}</b><span>${unit(p)}</span></div>
+    <dl class="food" aria-label="Informace o potravině">
+      <div><dt>alergeny</dt><dd>obsahuje <b>${p.al}</b>; další podle etikety ${bizOr('allergens_' + p.id, '[DOPLNIT, např. stopy dalších ořechů]')}</dd></div>
+      <div><dt>složení</dt><dd>${bizOr('ingredients', '[DOPLNIT podle etikety]')}</dd></div>
+      <div><dt>čisté množství</dt><dd>${p.w}</dd></div>
+      <div><dt>výživové údaje</dt><dd>${bizOr('nutrition', '[DOPLNIT na 100 g]')}</dd></div>
+      <div><dt>skladování</dt><dd>${bizOr('storage', '[DOPLNIT]')}</dd></div>
+      <div><dt>výrobce</dt><dd>${bizOr('producer', '[DOPLNIT název a adresu]')}</dd></div>
+    </dl>
+    <div class="row"><div class="qty"><button data-mq="-1" aria-label="Méně">−</button><span id="mq">1</span><button data-mq="1" aria-label="Více">+</button></div>
+    <button class="add" id="mAdd">do košíku</button></div>
+    <div class="more">${others.map(o => `<button data-open="${o.id}"><i style="--c:${o.c}"><img src="${o.img}" alt=""></i>${o.n}</button>`).join('')}</div></div>`;
+  modal.classList.add('on'); veil.classList.add('on'); modal.setAttribute('aria-hidden', 'false');
+  lock(true);
+  $$('[data-mq]').forEach(b => b.onclick = () => { q = Math.max(1, q + +b.dataset.mq); $('#mq').textContent = q; });
+  $('#mAdd').onclick = () => { add(id, q, $('#mBox .ph img')); refreshCards(); closeAll(); };
+  if (anim()) gsap.fromTo('#mBox .ph img', { y: 80, rotate: 8, opacity: 0 }, { y: 0, rotate: 0, opacity: 1, duration: .8, ease: 'expo.out', delay: .1 });
+  setTimeout(() => $('#mAdd').focus(), 60);
+}
+let menuTl = null;
+function openMenu() {
+  lastFocus = document.activeElement;
+  menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false'); $('#menuBtn').setAttribute('aria-expanded', 'true'); lock(true);
+  if (anim()) {
+    menuTl && menuTl.kill();
+    menuTl = gsap.timeline()
+      .fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .7, ease: 'expo.inOut' })
+      .from($$('.mlinks a', menu), { yPercent: 110, duration: .8, stagger: .06, ease: 'expo.out' }, '-=.3')
+      .from('#menuSeal', { rotate: -90, scale: .5, opacity: 0, duration: .8, ease: 'back.out(1.5)' }, '-=.7');
+  }
+  setTimeout(() => $('.mlinks a').focus({ preventScroll: true }), 80);
+}
+function closeMenu(instant) {
+  if (!menu.classList.contains('on')) return;
+  const done = () => { menu.classList.remove('on'); menu.setAttribute('aria-hidden', 'true'); $('#menuBtn').setAttribute('aria-expanded', 'false'); gsap && gsap.set && gsap.set(menu, { clearProps: 'clipPath' }); lock(false); };
+  if (instant || !anim()) return done();
+  menuTl && menuTl.kill();
+  gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: .55, ease: 'expo.inOut', onComplete: done });
+}
+$$('.mlinks a').forEach(a => a.addEventListener('pointerenter', () => {
+  const imgs = $$('.mpic > img:not(.seal)'), i = +a.dataset.pic;
+  imgs.forEach((im, j) => {
+    const on = j === i; im.classList.toggle('on', on);
+    if (anim()) gsap.to(im, { opacity: on ? 1 : 0, y: on ? 0 : 40, rotate: on ? 0 : 6, duration: .5, ease: 'power3.out', overwrite: true });
+  });
+}));
+
+// ---------- Produkty: úvodní spotlight a obchod ----------
+const SPOT = ['pistacie', 'maslo', 'mleko', 'kesu-doza'].map(byId);
+$('#spotTxts').innerHTML = SPOT.map((p, i) => `<div class="tx" data-i="${i}" style="color:${p.tc}"><p class="k">${CATN[p.cat]} · ${p.w}</p><h3>${p.n.toLowerCase()}</h3><p>${p.t}</p><div class="row"><span class="pr">${kc(p.price)}</span><button class="btn ${p.tc === '#221713' ? '' : 'light'}" data-open="${p.id}" aria-label="Detail produktu ${p.n}">detail produktu</button></div></div>`).join('');
+$('#spotPics').insertAdjacentHTML('beforeend', SPOT.map((p, i) => `<img data-i="${i}" src="${p.img}" alt="${p.n}, ${p.w}" loading="lazy">`).join(''));
+$('#spotBig').innerHTML = SPOT.map((p, i) => `<span data-i="${i}" style="color:${p.tc}">${p.n.split(' ')[0].toLowerCase()}</span>`).join('');
+$('#spotDots').innerHTML = SPOT.map(() => '<i></i>').join('');
+$('#spotFallback').innerHTML = SPOT.map(p => `<button class="btn light" data-open="${p.id}">${p.n} · ${kc(p.price)}</button>`).join('');
+
+let cat = 'vse', sortBy = 'def';
+function cardHTML(p) {
+  const inCart = cart[p.id] || 0;
+  return `<article class="pc" data-id="${p.id}">
+    <button class="stagex" style="--c:${p.c};--tc:${p.tc}" data-open="${p.id}" aria-label="Detail: ${p.n}">
+      <span class="tag">${CATN[p.cat]}</span><span class="wt">${p.w}</span>
+      <span class="ghost" aria-hidden="true" style="--n:${p.n.split(' ')[0].length + 1}">${p.n.split(' ')[0].toLowerCase()}</span>
+      <span class="gshadow"></span><img class="prod" src="${p.img}" alt="${p.n}, ${p.d}, ${p.w}" loading="lazy">${WAVE}</button>
+    <div class="info">
+      <div class="nm"><h3>${p.n}</h3><span class="price">${kc(p.price)}</span></div>
+      <div class="meta"><span>${p.d} · ${p.w}</span><span>${unit(p)}</span></div>
+      <div class="act"><div class="qty"><button data-cq="-1" aria-label="Méně ${p.n}">−</button><span>1</span><button data-cq="1" aria-label="Více ${p.n}">+</button></div>
+      <button class="add ${inCart ? 'ok' : ''}" data-add="${p.id}">${inCart ? 'v košíku · ' + inCart + ' ks' : 'do košíku'}</button></div>
+    </div></article>`;
+}
+function refreshCards() { $$('#grid .pc').forEach(c => { const n = cart[c.dataset.id] || 0, b = c.querySelector('.add'); b.classList.toggle('ok', !!n); b.textContent = n ? `v košíku · ${n} ks` : 'do košíku'; }); }
+function renderShop(animIn = true) {
+  $('#chips').innerHTML = CATS.map(([k, l]) => `<button data-cat="${k}" aria-pressed="${k === cat}">${l}<b>${k === 'vse' ? P.length : P.filter(p => p.cat === k).length}</b></button>`).join('');
+  let list = P.filter(p => cat === 'vse' || p.cat === cat);
+  if (sortBy === 'up') list = [...list].sort((a, b) => a.price - b.price);
+  if (sortBy === 'down') list = [...list].sort((a, b) => b.price - a.price);
+  $('#grid').innerHTML = list.map(cardHTML).join('');
+  if (anim() && animIn) {
+    gsap.from('#grid .pc', { y: 60, opacity: 0, duration: .8, stagger: .07, ease: 'expo.out', clearProps: 'transform,opacity' });
+    gsap.from('#grid .prod', { yPercent: 40, rotate: 10, opacity: 0, duration: 1, stagger: .07, delay: .15, ease: 'expo.out', clearProps: 'transform,opacity' });
+  }
+  bindTilt();
+}
+function bindTilt() {
+  if (!anim() || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  $$('#grid .stagex').forEach(s => {
+    const img = s.querySelector('.prod');
+    const rx = gsap.quickTo(img, 'rotationX', { duration: .5, ease: 'power3' }), ry = gsap.quickTo(img, 'rotationY', { duration: .5, ease: 'power3' });
+    s.onpointermove = e => { const r = s.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 22); rx(-((e.clientY - r.top) / r.height - .5) * 14); };
+    s.onpointerleave = () => { rx(0); ry(0); };
+  });
+}
+$('#sortSel').addEventListener('change', e => { sortBy = e.target.value; renderShop(); });
+addEventListener('claude:export', e => e.detail.setRows('#grid', P.map(p => ({ produkt: p.n, balení: p.d + ', ' + p.w, kategorie: CATN[p.cat], 'cena (ukázková)': kc(p.price), 'jednotková cena': unit(p) }))));
+
+// kontaktní formulář
+$('#cform').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target;
+  if (!f.checkValidity()) { f.reportValidity(); return; }
+  f.classList.add('sent'); f.reset();
+  if (anim()) gsap.from('.cform .okmsg', { y: 12, opacity: 0, duration: .5 });
+});
+
+// ---------- Odstoupení od smlouvy (§ 1830a OZ): údaje → kontrola → „Potvrdit odstoupení od smlouvy“ → potvrzení ----------
+const wBox = $('#wBox'), wFormHTML = wBox.innerHTML;
+let wData = null;
+const wTop = () => { const y = Math.max(0, wBox.getBoundingClientRect().top + scrollY - 110); lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); };
+function wReset() { wBox.innerHTML = wFormHTML; wData = null; bindW(); }
+function bindW() {
+  const f = $('#wForm'); if (!f) return;
+  f.addEventListener('submit', e => {
+    e.preventDefault(); if (!f.checkValidity()) { f.reportValidity(); return; }
+    const d = Object.fromEntries(new FormData(f)); wData = d;
+    wBox.innerHTML = `<h2 style="font-size:28px">zkontrolujte odstoupení</h2>
+      <div class="wsum">
+        <div><span>jméno</span><b>${esc(d.name)}</b></div>
+        <div><span>e-mail pro potvrzení</span><b>${esc(d.email)}</b></div>
+        <div><span>číslo objednávky</span><b>${esc(d.order)}</b></div>
+        <div><span>zboží</span><b>${d.items ? esc(d.items) : 'celá objednávka'}</b></div>
+        ${d.reason ? `<div><span>důvod</span><b>${esc(d.reason)}</b></div>` : ''}
+      </div>
+      <p>Odesláním odstupujete od kupní smlouvy. Zboží nám pak pošlete do 14 dnů.</p>
+      <div class="wbtns"><button class="btn" id="wConfirm">Potvrdit odstoupení od smlouvy</button><button class="btn light" id="wBack" style="border:2px solid var(--esp)">upravit údaje</button></div>`;
+    wTop(); $('#wConfirm').focus({ preventScroll: true });
+    $('#wBack').onclick = () => { wReset(); const g = $('#wForm'); Object.entries(d).forEach(([k, v]) => { if (g.elements[k] && g.elements[k].type !== 'radio') g.elements[k].value = v; }); g.elements.name.focus(); };
+    $('#wConfirm').onclick = () => {
+      const when = new Date(), stamp = when.toLocaleString('cs-CZ', { dateStyle: 'long', timeStyle: 'short' });
+      const text = `Potvrzení přijetí odstoupení od smlouvy\n\nProdávající: ${BIZ.name || '[DOPLNIT]'}\nSpotřebitel: ${d.name}\nE-mail: ${d.email}\nČíslo objednávky: ${d.order}\nZboží: ${d.items || 'celá objednávka'}${d.reason ? '\nDůvod: ' + d.reason : ''}\n\nOdstoupení odesláno: ${stamp}\nPřijetí potvrzujeme. Zboží zašlete do 14 dnů na adresu ${BIZ.returnAddr || '[DOPLNIT]'}; peníze vrátíme do 14 dnů od odstoupení.`;
+      wBox.innerHTML = `<div class="wdone" style="display:grid;gap:12px"><h2 style="font-size:28px" tabindex="-1" id="wDoneH">odstoupení jsme přijali</h2>
+        <p>Odesláno ${esc(stamp)}. Potvrzení s kopií odstoupení posíláme na <b>${esc(d.email)}</b>.</p>
+        <pre id="wCopyText">${esc(text)}</pre>
+        <div class="wbtns"><button class="btn" id="wCopy">zkopírovat potvrzení</button></div></div>`;
+      wTop(); $('#wDoneH').focus({ preventScroll: true }); say('Odstoupení od smlouvy bylo odesláno.');
+      $('#wCopy').onclick = async () => { try { await navigator.clipboard.writeText(text); $('#wCopy').textContent = 'zkopírováno'; } catch (err) { $('#wCopy').textContent = 'kopírování nejde, označte text ručně'; } };
+    };
+  });
+}
+bindW();
+
+// ---------- Pohledy ----------
+const VIEWS = ['home', 'obchod', 'o-nas', 'kontakt', 'obchodni-podminky', 'vraceni', 'odstoupeni', 'ochrana-udaju', 'cookies', 'pristupnost'];
+let current = null, viewCtx = null;
+const viewFromHash = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'home'; };
+function setView(v, animate, after) {
+  const swap = () => {
+    if (viewCtx) { viewCtx.revert(); viewCtx = null; }
+    $$('.view').forEach(m => m.classList.toggle('on', m.dataset.v === v));
+    $$('.nav a[data-view]').forEach(a => a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    current = v;
+    if (v === 'obchod') renderShop(!animate);
+    if (v === 'odstoupeni') wReset();
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0);
+    buildAnims(v);
+    if (animate && v === 'obchod' && anim()) renderShop(true);
+    after && after();
+  };
+  if (!animate || !anim()) return swap();
+  gsap.timeline()
+    .set('#curtain', { autoAlpha: 1, y: 0, yPercent: 100 })
+    .to('#curtain', { yPercent: 0, duration: .55, ease: 'expo.inOut' })
+    .fromTo('#curtain img', { scale: .4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: .45, ease: 'back.out(1.8)' }, '-=.2')
+    .add(swap)
+    .to('#curtain', { yPercent: -100, duration: .65, ease: 'expo.inOut' }, '+=.1')
+    .set('#curtain', { autoAlpha: 0 });
+}
+addEventListener('hashchange', () => { const v = viewFromHash(); if (v !== current) setView(v, true); });
+function go(v) {
+  const want = v === 'home' ? '' : '#' + v;
+  if (v === current) { lenis ? lenis.scrollTo(0) : scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (want) location.hash = want; else { history.pushState(null, '', location.pathname + location.search); setView('home', true); }
+}
+function jump(id) {
+  const to = () => { const el = document.getElementById(id); if (!el) return; lenis ? lenis.scrollTo(el, { offset: -10 }) : el.scrollIntoView(); };
+  if (current !== 'home') { history.pushState(null, '', location.pathname + location.search); setView('home', true, () => setTimeout(to, 120)); } else to();
+}
+
+// ---------- Události ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-view],[data-jump],[data-open],[data-add],[data-cat],[data-q],[data-rm],[data-next],[data-back],[data-close],[data-mclose],[data-cq]');
+  if (!t) return;
+  if (t.dataset.mclose !== undefined) return closeMenu();
+  if (t.dataset.close !== undefined) { closeAll(); if (!t.dataset.view) return; }
+  if (t.closest('#menu') && (t.dataset.view || t.dataset.jump)) { e.preventDefault(); closeMenu(true); }
+  if (t.dataset.view) { e.preventDefault(); if (t.dataset.cat) cat = t.dataset.cat; if (t.dataset.view === current && current === 'obchod') renderShop(); go(t.dataset.view); return; }
+  if (t.dataset.jump) { e.preventDefault(); jump(t.dataset.jump); return; }
+  if (t.dataset.open) { if (modal.classList.contains('on')) { modal.classList.remove('on'); } return openProduct(t.dataset.open); }
+  if (t.dataset.cq) { const s = t.parentNode.querySelector('span'); s.textContent = Math.max(1, +s.textContent + +t.dataset.cq); return; }
+  if (t.dataset.add) {
+    const card = t.closest('.pc'), q = +card.querySelector('.qty span').textContent;
+    add(t.dataset.add, q, card.querySelector('.prod'));
+    card.querySelector('.qty span').textContent = 1;
+    setTimeout(refreshCards, anim() ? 900 : 0); return;
+  }
+  if (t.dataset.cat) { cat = t.dataset.cat; renderShop(); return; }
+  if (t.dataset.q) { const k = t.dataset.q; cart[k] = (cart[k] || 0) + +t.dataset.d; if (cart[k] <= 0) delete cart[k]; save(); bump(); renderCart(); refreshCards(); return; }
+  if (t.dataset.rm) { delete cart[t.dataset.rm]; save(); bump(); renderCart(); refreshCards(); return; }
+  if (t.dataset.next !== undefined) { step = 'form'; renderCart(); setTimeout(() => $('#fName').focus(), 50); return; }
+  if (t.dataset.back !== undefined) { step = 'cart'; renderCart(); return; }
+});
+$('#cartBtn').addEventListener('click', openCart);
+$('#menuBtn').addEventListener('click', openMenu);
+veil.addEventListener('click', closeAll);
+$('[data-skip]').addEventListener('click', e => { e.preventDefault(); const m = $('.view.on'); if (m) { m.focus({ preventScroll: true }); m.scrollIntoView(); } });
+// když je otevřený košík, detail nebo menu, zbytek stránky není dosažitelný klávesnicí ani odečítačem
+const layerOpen = () => drawer.classList.contains('on') || modal.classList.contains('on') || menu.classList.contains('on');
+new MutationObserver(() => { const on = layerOpen(); ['#bar', '.foot', ...$$('.view').map(v => '#' + v.id)].forEach(sel => { const el = $(sel); if (el) el.inert = on; }); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); closeMenu(); } });
+
+// lišta: linka a schování při scrollu dolů
+const barEl = $('#bar'); let lastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY; barEl.classList.toggle('lined', y > 10);
+  lastY = y;
+}, { passive: true });
+
+// ---------- Animace podle pohledu ----------
+function splitWords(el) {
+  el.setAttribute('aria-label', el.textContent);
+  const s = SplitText.create(el, { type: 'words' });
+  s.words.forEach(w => w.setAttribute('aria-hidden', 'true'));
+  return s;
+}
+function commonReveals(scope) {
+  ScrollTrigger.batch($$('[data-reveal]', scope), { start: 'top 90%', once: true, onEnter: els => gsap.fromTo(els, { clipPath: 'inset(100% 0% 0% 0% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.2, stagger: .12, ease: 'expo.out' }) });
+  $$('[data-reveal] img', scope).forEach(img => gsap.fromTo(img, { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  ScrollTrigger.batch($$('[data-up]', scope), { start: 'top 88%', once: true, onEnter: els => gsap.from(els, { y: 50, opacity: 0, duration: .9, stagger: .1, ease: 'expo.out' }) });
+}
+function footerAnims() {
+  gsap.from('#footW', { yPercent: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top 95%', end: 'top 35%', scrub: true } });
+  gsap.from('#footSeal', { rotate: -160, scale: .5, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top 90%', end: 'top 30%', scrub: true } });
+}
+
+function buildAnims(v) {
+  if (!anim()) return;
+  const mob = matchMedia('(max-width: 760px)').matches;
+  viewCtx = gsap.context(() => {
+    if (v === 'home') homeAnims(mob);
+    if (v === 'o-nas') aboutAnims();
+    if (v === 'kontakt') { gsap.from('#v-kontakt .vhead > *', { y: 40, opacity: 0, duration: .9, stagger: .1, ease: 'expo.out' }); gsap.from('.cform', { y: 60, opacity: 0, duration: 1, ease: 'expo.out', delay: .15 }); commonReveals($('#v-kontakt')); }
+    if (v === 'obchod') gsap.from('#v-obchod .vhead h1', { yPercent: 60, opacity: 0, duration: 1, ease: 'expo.out' });
+    if ($('#v-' + v + '.legal')) gsap.from('#v-' + v + ' .vhead h1', { yPercent: 40, opacity: 0, duration: .9, ease: 'expo.out' });
+    footerAnims();
+  });
+  requestAnimationFrame(() => ScrollTrigger.refresh());
+}
+
+function homeAnims(mob) {
+  // Úvod: písmena se z úzkého řezu narovnají do plné šíře.
+  const h1 = $('#h1'); h1.setAttribute('aria-label', h1.textContent);
+  const s1 = SplitText.create('#ln1', { type: 'chars' }), s2 = SplitText.create('#ln2', { type: 'chars' });
+  [...s1.chars, ...s2.chars].forEach(c => { c.setAttribute('aria-hidden', 'true'); c.style.display = 'inline-block'; });
+  // každý řádek je okno: písmena vyjedou zespodu zpoza jeho spodní hrany (s rezervou na háčky a ocasy)
+  const lns = [$('#ln1'), $('#ln2')];
+  lns.forEach(l => { l.style.clipPath = 'inset(-.25em -.2em -.32em -.2em)'; });
+  gsap.timeline({ delay: .25, onComplete: () => lns.forEach(l => { l.style.clipPath = ''; }) })
+    .from(s1.chars, { yPercent: 160, duration: 1.2, stagger: .03, ease: 'expo.out' })
+    .from(s2.chars, { yPercent: 160, duration: 1.2, stagger: .03, ease: 'expo.out' }, .18)
+    .from('#seal', { opacity: 0, yPercent: 12, duration: 1, ease: 'expo.out' }, .55)
+    .from('.hero .sub > *', { y: 24, opacity: 0, duration: .7, stagger: .1, ease: 'power3.out' }, '-=.35');
+
+  // Při scrollu se řádky rozjedou do stran a fotka řady se roztáhne přes celou šířku.
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+    .to('#ln1', { xPercent: -18, ease: 'none' }, 0)
+    .to('#ln2', { xPercent: 22, ease: 'none' }, 0)
+    .to('#seal img', { rotate: 240, ease: 'none' }, 0);
+  gsap.timeline({ scrollTrigger: { trigger: '#stage', start: 'top 85%', end: 'top 10%', scrub: true } })
+    .fromTo('#frame', { clipPath: mob ? 'inset(0% 5% 0% 5% round 18px 18px 0px 0px)' : 'inset(0% 9% 0% 9% round 28px 28px 0px 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', ease: 'none' }, 0)
+    .fromTo('#frame img', { scale: 1.18, yPercent: -4 }, { scale: 1, yPercent: 4, ease: 'none' }, 0)
+    .to('.stage .hint', { opacity: 0, ease: 'none', duration: .3 }, 0);
+
+  // Značka
+  const ws = splitWords($('#say'));
+  gsap.fromTo(ws.words, { opacity: .15 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '#say', start: 'top 80%', end: 'bottom 45%', scrub: true } });
+  gsap.fromTo('#brandPic', { clipPath: 'inset(18% 12% 18% 12% round 22px)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', ease: 'none', scrollTrigger: { trigger: '#brandPic', start: 'top 95%', end: 'top 35%', scrub: true } });
+  gsap.fromTo('#brandPic img', { yPercent: -10, scale: 1.15 }, { yPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '#brandPic', start: 'top bottom', end: 'bottom top', scrub: true } });
+  $$('.trait').forEach(tr => gsap.timeline({ scrollTrigger: { trigger: tr, start: 'top 88%' } })
+    .from(tr.querySelector('.rule'), { scaleX: 0, duration: 1, ease: 'expo.out' })
+    .from([...tr.children].slice(1), { y: 30, opacity: 0, duration: .8, stagger: .08, ease: 'expo.out' }, '-=.75'));
+
+  // Produktové barvy: připnutá sekce, ořech za ořechem.
+  const spot = $('#spot'); spot.classList.add('js');
+  const txs = $$('#spotTxts .tx'), pics = $$('#spotPics img'), bigs = $$('#spotBig span'), dots = $$('#spotDots i');
+  gsap.set(txs.slice(1), { autoAlpha: 0, y: 60 }); gsap.set(pics.slice(1), { autoAlpha: 0, yPercent: 40, rotate: 14 }); gsap.set(bigs.slice(1), { autoAlpha: 0, xPercent: 20 });
+  gsap.set('#spotBg', { backgroundColor: SPOT[0].c }); gsap.set('#spot', { color: SPOT[0].tc }); dots[0].classList.add('on');
+  const st = gsap.timeline({ scrollTrigger: { trigger: '#spot', start: 'top top', end: () => '+=' + innerHeight * (mob ? 2.4 : 3), scrub: .8, pin: true, anticipatePin: 1,
+    onUpdate: s => { const i = Math.min(3, Math.round(s.progress * 3)); dots.forEach((d, j) => d.classList.toggle('on', j === i)); } } });
+  st.to({}, { duration: .25 });
+  for (let i = 1; i < SPOT.length; i++) {
+    st.add('s' + i)
+      .to('#spotBg', { backgroundColor: SPOT[i].c, duration: .6, ease: 'power1.inOut' }, 's' + i)
+      .to('#spot', { color: SPOT[i].tc, duration: .6 }, 's' + i)
+      .to(txs[i - 1], { autoAlpha: 0, y: -60, duration: .4, ease: 'power2.in' }, 's' + i)
+      .to(pics[i - 1], { autoAlpha: 0, yPercent: -30, rotate: -14, duration: .5, ease: 'power2.in' }, 's' + i)
+      .to(bigs[i - 1], { autoAlpha: 0, xPercent: -20, duration: .5 }, 's' + i)
+      .to(txs[i], { autoAlpha: 1, y: 0, duration: .5, ease: 'power3.out' }, 's' + i + '+=.3')
+      .to(pics[i], { autoAlpha: 1, yPercent: 0, rotate: 0, duration: .6, ease: 'back.out(1.3)' }, 's' + i + '+=.25')
+      .to(bigs[i], { autoAlpha: 1, xPercent: 0, duration: .6 }, 's' + i + '+=.2')
+      .to({}, { duration: .35 });
+  }
+  pics.forEach(p => gsap.to(p, { y: -14, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+
+  // Cesta ořechu: vodorovná jízda, stránka se praží od krému po espresso. I na mobilu.
+  const track = $('#track'), steps = $$('#steps li');
+  track.classList.add('pinned');
+  const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+  const roastCols = ['#F8F2E6', '#EFD3A0', '#E39B3A', '#C25B3A', '#221713'];
+  const rt = gsap.timeline({ scrollTrigger: { trigger: '#cesta', start: 'top top', end: () => '+=' + (dist() * (mob ? 1.1 : 1) + innerHeight * .5), scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: s => { const i = Math.min(4, Math.floor(s.progress * 4.999)); steps.forEach((li, j) => li.classList.toggle('on', j <= i)); } } });
+  rt.to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0)
+    .fromTo('#stepFill', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0);
+  roastCols.slice(1).forEach((c, i) => rt.to('#roastBg', { backgroundColor: c, ease: 'none', duration: .25 }, i * .25));
+  rt.to('#roastIn', { color: '#F8F2E6', ease: 'none', duration: .12 }, .58);
+  $$('.st').forEach((s, i) => {
+    rt.fromTo(s.querySelector('img'), { scale: 1.2, xPercent: -6 }, { scale: 1, xPercent: 6, ease: 'none', duration: 1 }, 0);
+    if (i) rt.from(s.querySelector('.cap'), { y: 40, opacity: 0, duration: .08, ease: 'power2.out' }, Math.max(0, (i - .55) / 4));
+  });
+
+  // Kde nás najdete + výzva
+  gsap.from('#kdeH', { xPercent: -10, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#kde', start: 'top 85%', end: 'top 40%', scrub: true } });
+  commonReveals($('#v-home'));
+  const fl = $$('.cta .fl');
+  fl.forEach((f, i) => gsap.fromTo(f, { y: 160 + i * 40, rotate: (i % 2 ? 30 : -30) }, { y: -(60 + i * 30), rotate: (i % 2 ? -8 : 8), ease: 'none', scrollTrigger: { trigger: '#cta', start: 'top bottom', end: 'bottom top', scrub: true } }));
+  const ch = SplitText.create('#ctaH', { type: 'chars' });
+  $('#ctaH').setAttribute('aria-label', 'šéf doporučuje.'); ch.chars.forEach(c => c.setAttribute('aria-hidden', 'true'));
+  gsap.from(ch.chars, { yPercent: 100, opacity: 0, rotate: 8, stagger: .03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#cta', start: 'top 70%' } });
+}
+
+function aboutAnims() {
+  gsap.from('#aboutH', { yPercent: 60, opacity: 0, duration: 1, ease: 'expo.out' });
+  const lw = splitWords($('#v-o-nas .lead'));
+  gsap.from(lw.words, { yPercent: 50, opacity: 0, stagger: .025, duration: .9, ease: 'expo.out', delay: .2 });
+  gsap.fromTo('#aboutWide', { clipPath: 'inset(0% 8% 0% 8% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '#aboutWide', start: 'top 90%', end: 'top 20%', scrub: true } });
+  gsap.fromTo('#aboutWide img', { yPercent: -12 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '#aboutWide', start: 'top bottom', end: 'bottom top', scrub: true } });
+  commonReveals($('#v-o-nas'));
+}
+
+// ---------- Start ----------
+$('#cartCount').textContent = count();
+if (hasG) {
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+  if (motionMQ.matches) {
+    lenis = new Lenis({ lerp: .1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis && lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+  }
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener('load', () => ScrollTrigger.refresh());
+  let rw = innerWidth;
+  addEventListener('resize', () => { if (Math.abs(innerWidth - rw) > 80) { rw = innerWidth; setView(current, false); } });
+}
+setView(viewFromHash(), false);
+}
+</script>
+</body>
+</html>
